@@ -1,24 +1,24 @@
-name: CS2 Highlights
+name: CS2 Clips
 
-# Запуск: вкладка Actions → «CS2 Highlights» → Run workflow → вставить ссылку → Run workflow.
+# Запуск: вкладка Actions → «CS2 Clips» → Run workflow → (ссылку можно не вставлять) → Run workflow.
 on:
   workflow_dispatch:
     inputs:
       video_url:
-        description: "Ссылка на видео CS2 (YouTube, Google Drive, .mp4). ПУСТО — бот сам найдёт хайлайты про-игроков/Faceit"
+        description: "Ссылка на видео (YouTube — только Creative Commons). ПУСТО — бот сам найдёт русские видео про CS2"
         required: false
         type: string
         default: ""
       clips_count:
-        description: "Сколько лучших хайлайтов нарезать"
+        description: "Сколько роликов сделать"
         required: false
         type: string
-        default: "5"
+        default: "3"
       clip_duration:
-        description: "Длина каждого клипа в секундах (10–22)"
+        description: "Максимальная длина ролика, с (30–90; минимальная — половина)"
         required: false
         type: string
-        default: "15"
+        default: "60"
       banner_position:
         description: "Где баннер"
         required: false
@@ -36,7 +36,7 @@ concurrency:
 jobs:
   highlights:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -50,6 +50,12 @@ jobs:
           path: ~/.cache/pip
           key: pip-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
           restore-keys: pip-${{ runner.os }}-
+
+      - name: Кэш модели Whisper (расшифровка речи)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-v1
 
       - name: Библиотеки Python
         run: pip install -r requirements.txt

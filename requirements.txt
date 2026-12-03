@@ -1,8 +1,6 @@
-google-genai>=1.0
-yt-dlp>=2026.10.0
-gdown>=5.0
-numpy>=1.26
-scipy>=1.11
-requests>=2.31
-Pillow>=10.0
-faster-whisper>=1.0    # только детектор речи (Silero VAD): отсеивает клипы, где слышно голос
+google-genai>=1.0      # Gemini — бесплатно (Google AI Studio)
+yt-dlp>=2026.10.0      # поиск и скачивание с YouTube
+gdown>=5.0             # ссылки Google Drive
+requests>=2.31         # прямые ссылки, Telegram, OpenRouter
+Pillow>=10.0           # перенос заголовка по ширине
+faster-whisper>=1.0    # расшифровка речи: субтитры и резка по фразам
