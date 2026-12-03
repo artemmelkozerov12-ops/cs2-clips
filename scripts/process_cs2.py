@@ -64,6 +64,13 @@ BANNER_MODE = "freeze"              # freeze — стоп-кадр посере�
                                     # overlay — баннер поверх всего клипа, mp4 по кругу (-stream_loop -1)
 BANNER_PNG_SECONDS = 3.0
 BANNER_CHROMA = ""                  # убрать зелёный фон у banner.mp4: "0x00FF00:0.30:0.10"
+# видимый монтаж (решение пользователя 03.12.2026): вспышка на старте, заголовок появляется, наезд на главный
+# момент, полоска прогресса, затухание в конце
+FLASH_IN = 0.35                     # белая вспышка в начале, секунд (0 — выкл.)
+TITLE_FADE = 0.5                    # заголовок проявляется за столько секунд
+PUNCH_ZOOM, PUNCH_LEN = 1.15, 1.4   # наезд на главный момент: приближение ×1.15 на 1.4 с
+PROGRESS_BAR = True                 # полоска прогресса под видео
+FADE_OUT = 0.5                      # затухание картинки и звука в конце, секунд
 LOUDNORM = "I=-14:TP=-1.5:LRA=11"
 CRF, PRESET, AUDIO_BR, MAX_MB = 23, "fast", 128, 45
 HASHTAGS = "#cs2 #кс2 #counterstrike2 #кс2фишки #cs2tips"
@@ -349,17 +356,20 @@ VERDICT = """Представь, что ты обычный человек: ли
   Если слышна английская речь или это стрим (вебка стримера, чат, донаты, алерты) — clear=false.
 - score: 1–10 честно. 9–10 — переслал бы другу; 7–8 — хорошо, досмотрел; 5–6 — так себе; ≤4 — свайп.
 - trim_start, trim_end: сколько секунд отрезать в начале/конце, если там лишнее (0 — ничего).
+- punch_at: секунда от начала ролика, где ГЛАВНЫЙ момент (фраг, панчлайн, самый важный показ) — там будет
+  наезд камеры. Нет такого момента — -1.
 - title: хук-заголовок на русском, 3–7 слов, ЗАГЛАВНЫМИ, живой сленг CS2, про суть ролика, чтобы захотелось
   досмотреть («СМОК НА А ЗА 1 СЕКУНДУ», «90% ИГРОКОВ НЕ ЗНАЮТ ЭТО», «1 В 4 С ДИГЛА»). Без эмодзи и кавычек.
 - description: 1–2 живых предложения для поста + хэштеги #cs2 #кс2 #counterstrike2 и 1–3 по теме."""
 
 VERDICT_SCHEMA = {"type": "object",
                   "required": ["feeling", "liked", "would_finish", "clear", "score", "trim_start", "trim_end",
-                               "title", "description"],
+                               "punch_at", "title", "description"],
                   "properties": {"feeling": {"type": "string"}, "liked": {"type": "boolean"},
                                  "would_finish": {"type": "boolean"}, "clear": {"type": "boolean"},
                                  "score": {"type": "integer"}, "trim_start": {"type": "number"},
-                                 "trim_end": {"type": "number"}, "title": {"type": "string"},
+                                 "trim_end": {"type": "number"}, "punch_at": {"type": "number"},
+                                 "title": {"type": "string"},
                                  "description": {"type": "string"}}}
 
 
@@ -593,17 +603,27 @@ def find_banner() -> Path | None:
 
 
 def render(source: Path, start: float, dur: float, title: str, out: Path, banner_position: str,
-           subs: Path | None = None, credit: str = "", crf: int = CRF) -> Path:
-    """Монтаж одной командой ffmpeg: фон (растянут + boxblur + затемнение) + видео 1080×608 по центру → заголовок
-    → «автор: …» → субтитры → баннер (стоп-кадр посередине) → loudnorm → x264/aac, файл < 50 МБ."""
+           subs: Path | None = None, credit: str = "", punch: float | None = None, crf: int = CRF) -> Path:
+    """Монтаж одной командой ffmpeg: фон (растянут + boxblur + затемнение) + видео 1080×608 по центру со вспышкой
+    на старте и наездом на главный момент (punch — секунда от начала клипа) → заголовок (проявляется) → полоска
+    прогресса → баннер (стоп-кадр посередине) → затухание в конце → loudnorm → x264/aac, файл < 50 МБ."""
     src = probe(source)
     font = font_path()
     inputs = ["-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(source)]
     fc = [f"[0:v]fps={FPS},split=2[s1][s2]",
           f"[s1]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur={BLUR},"
           f"eq=brightness={DARKEN}[bg]",
-          f"[s2]scale={FG_W}:{FG_H}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1[fg]",
-          "[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]"]
+          f"[s2]scale={FG_W}:{FG_H}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"
+          + (f",fade=in:st=0:d={FLASH_IN}:color=white" if FLASH_IN else "") + "[fg0]"]
+    if punch is not None and 0.5 <= punch <= dur - 0.5:
+        # наезд: та же картинка, увеличенная и обрезанная до прежнего размера, поверх — только на главном моменте
+        a, b = max(0.0, punch - 0.3), min(dur, punch - 0.3 + PUNCH_LEN)
+        fc += ["[fg0]split=2[fga][fgb]",
+               f"[fgb]scale=trunc(iw*{PUNCH_ZOOM}/2)*2:-2,crop=iw/{PUNCH_ZOOM}:ih/{PUNCH_ZOOM}[fgz]",
+               f"[fga][fgz]overlay=(W-w)/2:(H-h)/2:enable='between(t,{a:.2f},{b:.2f})'[fg]"]
+    else:
+        fc.append("[fg0]null[fg]")
+    fc.append("[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]")
 
     # заголовок (строки по центру) + мелкая подпись автора над видео; текст — из файлов, без экранирования
     lines, size = wrap_title(title, font)
@@ -614,7 +634,8 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
         tf.write_text(line, encoding="utf-8")
         draws.append(f"drawtext=fontfile={font}:textfile={tf.relative_to(ROOT).as_posix()}:fontsize={size}:"
                      f"fontcolor=white:borderw=6:bordercolor=black:box=1:boxcolor=black@0.45:boxborderw=12:"
-                     f"x=(w-text_w)/2:y={TITLE_Y + i * line_h}")
+                     f"x=(w-text_w)/2:y={TITLE_Y + i * line_h}"
+                     + (f":alpha='min(1,t/{TITLE_FADE})'" if TITLE_FADE else ""))
     fg_top = (H - FG_H) // 2
     if credit:
         cf = TEMP / f"{out.stem}_credit.txt"
@@ -625,10 +646,18 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
         fdir = Path(_font_file(font)).parent
         fdir_s = fdir.relative_to(ROOT).as_posix() if fdir.is_relative_to(ROOT) else fdir.as_posix()
         draws.append(f"ass={subs.relative_to(ROOT).as_posix()}:fontsdir={fdir_s}")
-    fc.append("[base]" + (",".join(draws) if draws else "null") + "[titled]")
+    fc.append("[base]" + (",".join(draws) if draws else "null") + "[tt]")
+    if PROGRESS_BAR:   # белая полоска под видео «выезжает» слева: к концу ролика — во всю ширину
+        fc += [f"color=c=white:s={W}x10:r={FPS}:d={dur:.3f},format=rgba,colorchannelmixer=aa=0.9[bar]",
+               f"[tt][bar]overlay=x='-w+w*t/{dur:.3f}':y={fg_top + FG_H + 6}:eof_action=pass[tb]"]
+    else:
+        fc.append("[tt]null[tb]")
+    fc.append("[tb]" + (f"fade=out:st={max(0.0, dur - FADE_OUT):.3f}:d={FADE_OUT}" if FADE_OUT else "null")
+              + "[titled]")
     title_bottom = TITLE_Y + len(lines) * line_h
 
-    fc.append("[0:a]aformat=sample_rates=48000:channel_layouts=stereo[a0]" if src.has_audio
+    afade = f",afade=out:st={max(0.0, dur - FADE_OUT):.3f}:d={FADE_OUT}" if FADE_OUT else ""
+    fc.append(f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo{afade}[a0]" if src.has_audio
               else f"anullsrc=r=48000:cl=stereo,atrim=0:{dur:.3f}[a0]")
 
     banner = find_banner()
@@ -677,7 +706,7 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
     mb = out.stat().st_size / 1024 / 1024
     if mb > 49 and crf < 35:
         log(f"   {mb:.1f} МБ — больше лимита Telegram, пережимаю")
-        return render(source, start, dur, title, out, banner_position, subs, credit, crf + 5)
+        return render(source, start, dur, title, out, banner_position, subs, credit, punch, crf + 5)
     log(f"   готово: {out.name} — {probe(out).duration:.1f} с, {mb:.1f} МБ"
         + (f", баннер {banner.name}" if banner else ", без баннера") + (", субтитры" if subs else ""))
     return out
@@ -779,7 +808,10 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         if v.get("trim_start") or v.get("trim_end"):
             st2, en2 = snap(segs, st2, en2)
         if en2 - st2 >= lo * 0.7:
-            chosen.append({"start": st2, "end": en2, **{k: v[k] for k in ("title", "description", "feeling")}})
+            pa = float(v.get("punch_at", -1) or -1)
+            punch = st + pa - st2 if pa >= 0 else None     # в секундах от начала уже обрезанного ролика
+            chosen.append({"start": st2, "end": en2, "punch": punch,
+                           **{k: v[k] for k in ("title", "description", "feeling")}})
 
     made, used = 0, []
     channel = src.get("channel") or ""
@@ -791,7 +823,7 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             subs = make_subs(segs, c["start"], c["end"], font_path(), TEMP / f"clip{n}.ass") if SUBTITLES else None
             credit = f"автор: {channel}" if channel and CREDIT_ON_VIDEO else ""
             out = render(source, c["start"], dur, c["title"], OUTPUT / f"cs2_clip_{n:02d}.mp4", banner_position,
-                         subs, credit)
+                         subs, credit, c.get("punch"))
             desc = c["description"] or ""
             if "#cs2" not in desc:
                 desc = f"{desc}\n\n{HASHTAGS}".strip()
