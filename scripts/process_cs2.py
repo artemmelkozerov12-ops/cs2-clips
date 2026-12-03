@@ -784,6 +784,11 @@ def tg(method: str, data: dict, video: Path | None = None) -> dict:
         except (requests.RequestException, ValueError) as e:
             last = f"{type(e).__name__}: {e}"
         time.sleep(5 * (attempt + 1))
+    if "can't send messages to the bot" in last:
+        last += (" — в секрете TELEGRAM_ADMIN_ID стоит ID самого бота. Нужен ТВОЙ ID: напиши @userinfobot, "
+                 "он пришлёт число «Id» — его и впиши в секрет (ID бота — это цифры в начале токена до двоеточия)")
+    elif "chat not found" in last or "bot was blocked" in last:
+        last += " — открой своего бота в Telegram и нажми Start (или разблокируй), потом запусти снова"
     raise RuntimeError(redact(f"Telegram {method}: {last}"))
 
 
