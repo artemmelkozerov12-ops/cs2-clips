@@ -91,17 +91,29 @@ jobs:
           CLIPS_COUNT: ${{ inputs.clips_count }}
           CLIP_DURATION: ${{ inputs.clip_duration }}
           BANNER_POSITION: ${{ inputs.banner_position }}
-        run: python -u scripts/process_cs2.py
-
-      - name: Запомнить использованные видео (state.json)
-        if: always()
         run: |
-          [ -f state.json ] || exit 0
+          set -o pipefail
+          python -u scripts/process_cs2.py 2>&1 | tee bot.log
+
+      - name: Запомнить использованные видео и хвост журнала (logs/last.log — без секретов)
+        if: always()
+        env:  # нужны только чтобы ВЫРЕЗАТЬ секреты из журнала перед сохранением
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+        run: |
+          mkdir -p logs
+          if [ -f bot.log ]; then
+            python -c "import sys; sys.path.insert(0, 'scripts'); from process_cs2 import redact; print(redact(open('bot.log', encoding='utf-8', errors='replace').read()[-15000:]))" > logs/last.log
+          fi
           git config user.name "cs2-highlights-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state.json
+          git add logs/last.log 2>/dev/null || true
+          [ -f state.json ] && git add state.json
           git diff --cached --quiet && exit 0
-          git commit -m "state: использованные видео [skip ci]"
+          git commit -m "state: использованные видео и журнал [skip ci]"
           for i in 1 2 3; do git pull --rebase --autostash && git push && exit 0; sleep 5; done
 
       - name: Сохранить клипы (Artifacts внизу страницы запуска, 3 дня)

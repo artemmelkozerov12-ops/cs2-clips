@@ -109,7 +109,8 @@ def log(msg: str) -> None:
 
 def redact(text: str) -> str:
     """Вырезает секреты из текста (адрес Telegram с токеном может попасть в текст ошибки)."""
-    for name in ("TELEGRAM_BOT_TOKEN", "GEMINI_API_KEY", "GEMINI_API_KEY_2", "OPENROUTER_API_KEY"):
+    for name in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_ADMIN_ID", "GEMINI_API_KEY", "GEMINI_API_KEY_2",
+                 "OPENROUTER_API_KEY"):
         v = os.getenv(name)
         if v and len(v) > 6:
             text = text.replace(v, f"<{name}>")
