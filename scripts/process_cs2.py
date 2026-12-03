@@ -96,9 +96,13 @@ SEARCH_QUERIES = [
 ]
 BAD_WORDS = ["чит", "cheat", "hvh", "хвх", "wallhack", "aimbot", "софт", "standoff", "стандофф", "стендофф",
              "valorant", "валорант", "fortnite", "roblox", "minecraft", "кейс", "case opening", "открыт",
-             "казино", "casino", "рулет", "ставк", "bet", "promo", "промокод", "стрим", "stream", "twitch", "kick",
+             "казино", "casino", "рулет", "ставк", "промокод", "стрим", "stream", "twitch", "kick",
              "реакц", "reaction"]
-VIDEO_MIN, VIDEO_MAX = 60, 45 * 60   # 1–45 минут
+VIDEO_MIN, VIDEO_MAX = 60, 25 * 60   # 1–25 минут: длиннее — долго качать и расшифровывать на сервере GitHub
+TIME_BUDGET = 130 * 60              # через столько секунд работы новые видео не начинаем (лимит запуска — 180 мин)
+YT_BLOCK_HINT = ("YouTube не пускает сервер GitHub («подтвердите, что вы не бот»). Добавь секрет YT_COOKIES — "
+                 "см. README, раздел «YouTube не пускает».")
+T0 = time.time()
 
 
 # ───────────────────────────── общее ─────────────────────────────
@@ -174,9 +178,12 @@ def tc(t: float) -> str:
 
 def load_state() -> dict:
     try:
-        return json.loads(STATE.read_text(encoding="utf-8"))
+        st = json.loads(STATE.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return {"videos": {}}
+        st = {}
+    if not isinstance(st, dict) or not isinstance(st.get("videos"), dict):
+        st = {"videos": {}}
+    return st
 
 
 def save_state(state: dict) -> None:
@@ -187,7 +194,9 @@ def save_state(state: dict) -> None:
 
 def ytdlp_opts(**extra) -> dict:
     """Общие настройки yt-dlp. YT_COOKIES (необязательный секрет) — если YouTube не пускает сервер GitHub."""
-    o = {"quiet": True, "no_warnings": True, "noprogress": True, **extra}
+    o = {"quiet": True, "no_warnings": True, "noprogress": True,
+         # новые версии yt-dlp решают задачи YouTube через JavaScript: Deno или Node (Node стоит на серверах GitHub)
+         "js_runtimes": {"deno": {}, "node": {}}, **extra}
     c = os.getenv("YT_COOKIES", "").strip()
     if c:
         TEMP.mkdir(exist_ok=True)
@@ -201,13 +210,16 @@ def search_videos(state: dict, limit: int = 3) -> list[dict]:
     приносил разное."""
     import yt_dlp
     found: dict[str, dict] = {}
+    errors = []
+    queries = random.sample(SEARCH_QUERIES, k=6)
     with yt_dlp.YoutubeDL(ytdlp_opts(extract_flat=True, playlistend=20)) as y:
-        for q in random.sample(SEARCH_QUERIES, k=6):
+        for q in queries:
             url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(q)}"
             try:
-                res = y.extract_info(url, download=False)
+                res = y.extract_info(url, download=False) or {}
             except Exception as e:
-                log(f"   поиск «{q}» не удался: {type(e).__name__}")
+                errors.append(str(e))
+                log(f"   поиск «{q}» не удался: {type(e).__name__}: {str(e)[:150]}")
                 continue
             for e in res.get("entries") or []:
                 vid, title = e.get("id"), e.get("title") or ""
@@ -218,9 +230,16 @@ def search_videos(state: dict, limit: int = 3) -> list[dict]:
                     continue
                 found[vid] = {"id": vid, "url": f"https://www.youtube.com/watch?v={vid}", "title": title,
                               "channel": e.get("channel") or "", "views": int(e.get("view_count") or 0)}
+    if len(errors) == len(queries):
+        raise RuntimeError(YT_BLOCK_HINT if is_yt_block(" ".join(errors)) else f"поиск YouTube не работает: {errors[0][:300]}")
     best = sorted(found.values(), key=lambda v: v["views"], reverse=True)[:limit * 4]
     random.shuffle(best)
     return best[:limit]
+
+
+def is_yt_block(text: str) -> bool:
+    t = text.lower()
+    return any(w in t for w in ("not a bot", "sign in to confirm", "confirm you", "http error 429", "too many requests"))
 
 
 def download(url: str) -> tuple[Path, dict]:
@@ -245,8 +264,11 @@ def download(url: str) -> tuple[Path, dict]:
         opts = ytdlp_opts(format="bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b",
                           outtmpl=str(TEMP / "source.%(ext)s"), merge_output_format="mp4", noplaylist=True,
                           ffmpeg_location=ffmpeg_exe())
-        with yt_dlp.YoutubeDL(opts) as y:
-            info = y.extract_info(url, download=True)
+        try:
+            with yt_dlp.YoutubeDL(opts) as y:
+                info = y.extract_info(url, download=True) or {}
+        except Exception as e:
+            raise RuntimeError(YT_BLOCK_HINT if is_yt_block(str(e)) else f"yt-dlp: {str(e)[:300]}") from e
         got = next((p for p in TEMP.glob("source.*") if p.suffix != ".part"), None)
         if not got:
             raise RuntimeError("yt-dlp ничего не скачал")
@@ -397,20 +419,24 @@ class AI:
         self.or_key = os.getenv("OPENROUTER_API_KEY", "")
         self.or_models: list[str] | None = None
         self.dead: set[str] = set()
+        self.answers = 0                  # сколько раз ИИ ответил за запуск
+        self.errors: list[str] = []       # последние ошибки ИИ (для сообщения в Telegram)
 
     def ready(self) -> bool:
         return bool(self.gemini or self.or_key)
 
-    def ask(self, system: str, schema: dict, text: str, video: Path | None = None) -> dict | None:
-        return self._gemini(system, schema, text, video) or self._openrouter(system, schema, text)
+    def ask(self, system: str, schema: dict, text: str, video: Path | None = None, low_res: bool = False) -> dict | None:
+        return self._gemini(system, schema, text, video, low_res) or self._openrouter(system, schema, text)
 
-    def _gemini(self, system: str, schema: dict, text: str, video: Path | None) -> dict | None:
+    def _gemini(self, system: str, schema: dict, text: str, video: Path | None, low_res: bool = False) -> dict | None:
         if not self.gemini:
             return None
         t = self.types
         parts = ([t.Part.from_bytes(data=video.read_bytes(), mime_type="video/mp4")] if video else []) + [text]
+        extra = {"media_resolution": t.MediaResolution.MEDIA_RESOLUTION_LOW} if low_res else {}
+        # low_res: 10 минут видео ≈ 60 тыс. токенов вместо ≈ 170 тыс. — влезает в бесплатный лимит Gemini
         conf = t.GenerateContentConfig(system_instruction=system, temperature=0.5,
-                                       response_mime_type="application/json", response_schema=schema)
+                                       response_mime_type="application/json", response_schema=schema, **extra)
         for m in GEMINI_MODELS:                   # сначала лучшая модель на всех ключах, потом следующая
             for ci, client in enumerate(self.gemini):
                 key = f"g{ci}:{m}"
@@ -420,9 +446,11 @@ class AI:
                     r = client.models.generate_content(model=m, contents=parts, config=conf)
                     d = json.loads(r.text or "")
                     d["model"] = m
+                    self.answers += 1
                     return d
                 except Exception as e:
                     code = getattr(e, "code", 0) or 0
+                    self.errors = (self.errors + [f"Gemini {m}: {type(e).__name__} {code or ''} {str(e)[:120]}"])[-5:]
                     if not (isinstance(code, int) and code >= 500):
                         self.dead.add(key)
                     log(f"   Gemini {m} (ключ {ci + 1}): {type(e).__name__} {code or ''} — дальше")
@@ -452,11 +480,25 @@ class AI:
                 if not all(k in d for k in schema.get("required", [])):
                     raise ValueError("не все поля")
                 d["model"] = m
+                self.answers += 1
                 return d
             except Exception as e:
                 self.dead.add(m)
                 log(f"   OpenRouter {m}: {type(e).__name__} — дальше")
         return None
+
+
+def num(x, default: float = 0.0) -> float:
+    """Число из ответа ИИ (бывает строкой «8» или «8/10»)."""
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        m = re.search(r"-?\d+(?:\.\d+)?", str(x or ""))
+        return float(m.group(0)) if m else default
+
+
+def truthy(x) -> bool:
+    return x is True or str(x).strip().lower() in ("true", "1", "yes", "да")
 
 
 def scout(ai: AI, source: Path, segs: list[dict], dur_all: float, lo: float, hi: float, need: int) -> list[dict]:
@@ -472,17 +514,20 @@ def scout(ai: AI, source: Path, segs: list[dict], dur_all: float, lo: float, hi:
             break
         text = f"Расшифровка речи:\n{transcript_text(segs, a, b, a) or '(речи нет)'}"
         vid = proxy(source, a, b - a, TEMP / f"scout{k}.mp4") if ai.gemini else None
-        d = ai.ask(SCOUT.format(n=max(3, need), lo=lo, hi=hi), SCOUT_SCHEMA, text, vid)
+        d = ai.ask(SCOUT.format(n=max(3, need), lo=lo, hi=hi), SCOUT_SCHEMA, text, vid, low_res=True)
         if not d:
             log(f"   разведка {tc(a)}–{tc(b)}: ИИ не ответил")
             continue
         for s in d.get("segments") or []:
-            st, en = a + float(s["start"]), a + float(s["end"])
+            if not isinstance(s, dict):
+                continue
+            st, en = a + num(s.get("start"), -1), a + num(s.get("end"), -1)
+            s["score"] = num(s.get("score"))
             if en - st < lo * 0.7 or en <= st:
                 continue
             cands.append({**s, "start": st, "end": en})
         log(f"   разведка {tc(a)}–{tc(b)} ({d['model']}): кандидатов {len(d.get('segments') or [])}")
-    return sorted(cands, key=lambda c: c["score"], reverse=True)
+    return sorted(cands, key=lambda c: c.get("score", 0), reverse=True)
 
 
 def verdict(ai: AI, source: Path, segs: list[dict], st: float, en: float, tag: str) -> dict | None:
@@ -799,20 +844,21 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         if not v:
             log(f"   {tc(st)}: ИИ не ответил — пропуск")
             continue
-        ok = v["liked"] and v["would_finish"] and v["clear"] and v["score"] >= MIN_SCORE
-        log(f"   {tc(st)}–{tc(en)} «{c.get('what', '')[:60]}» → {v['score']}/10 "
-            f"{'✅' if ok else '❌'} «{v['feeling'][:110]}»")
+        score = num(v.get("score"))
+        ok = truthy(v.get("liked")) and truthy(v.get("would_finish")) and truthy(v.get("clear")) and score >= MIN_SCORE
+        log(f"   {tc(st)}–{tc(en)} «{str(c.get('what', ''))[:60]}» → {score:.0f}/10 "
+            f"{'✅' if ok else '❌'} «{str(v.get('feeling', ''))[:110]}»")
         if not ok:
             continue
-        st2 = st + max(0.0, min(float(v.get("trim_start") or 0), 15))
-        en2 = en - max(0.0, min(float(v.get("trim_end") or 0), 15))
+        st2 = st + max(0.0, min(num(v.get("trim_start")), 15))
+        en2 = en - max(0.0, min(num(v.get("trim_end")), 15))
         if v.get("trim_start") or v.get("trim_end"):
             st2, en2 = snap(segs, st2, en2)
         if en2 - st2 >= lo * 0.7:
-            pa = float(v.get("punch_at", -1) or -1)
+            pa = num(v.get("punch_at"), -1)
             punch = st + pa - st2 if pa >= 0 else None     # в секундах от начала уже обрезанного ролика
-            chosen.append({"start": st2, "end": en2, "punch": punch,
-                           **{k: v[k] for k in ("title", "description", "feeling")}})
+            chosen.append({"start": st2, "end": en2, "punch": punch, "title": str(v.get("title") or FALLBACK_TITLE),
+                           "description": str(v.get("description") or ""), "feeling": str(v.get("feeling") or "")})
 
     made, used = 0, []
     channel = src.get("channel") or ""
@@ -864,7 +910,11 @@ def main() -> int:
     lo = max(20.0, hi / 2)
     count = max(1, min(10, a.count))
     send = not a.no_send
+    in_ci = bool(os.getenv("GITHUB_ACTIONS"))
     if send and not (os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_ADMIN_ID")):
+        if in_ci:   # в GitHub без Telegram ролики никто не увидит — сразу понятная ошибка
+            log("ОШИБКА: нет секрета TELEGRAM_BOT_TOKEN или TELEGRAM_ADMIN_ID (Settings → Secrets → Actions)")
+            return 2
         log("Нет TELEGRAM_BOT_TOKEN / TELEGRAM_ADMIN_ID — клипы будут только в output/")
         send = False
     TEMP.mkdir(exist_ok=True)
@@ -878,8 +928,14 @@ def main() -> int:
         yt = re.search(r"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})", u)
         sources = [{"id": yt.group(1) if yt else u, "url": u, "title": u}]
     else:
-        log("Ищу на YouTube русские видео про CS2 под Creative Commons…")
-        sources = search_videos(state)
+        log("Ищу на YouTube видео про CS2…")
+        try:
+            sources = search_videos(state)
+        except Exception as e:
+            log(f"ОШИБКА поиска: {e}")
+            if send:
+                notify(f"❌ Не получилось найти видео: {redact(str(e))[:500]}")
+            return 1
         if not sources:
             if send:
                 notify("🤷 Не нашёл новых подходящих видео про CS2. Дай ссылку вручную или попробуй позже.")
@@ -890,28 +946,37 @@ def main() -> int:
 
     ai = AI()
     if not ai.ready():
+        if in_ci or send:   # без ИИ куски берутся подряд — такое слать не нужно
+            msg = "нет секрета GEMINI_API_KEY (Settings → Secrets → Actions) — без ИИ ролики не отбираются"
+            log(f"ОШИБКА: {msg}")
+            if send:
+                notify(f"❌ {msg}")
+            return 2
         log("Нет GEMINI_API_KEY / OPENROUTER_API_KEY — отбора по сути не будет (только проверка монтажа)")
 
     done, failed = 0, []
     for s in sources:
         if done >= count:
             break
+        if time.time() - T0 > TIME_BUDGET:
+            log("Время запуска на исходе — новые видео не начинаю")
+            break
         log(f"Видео: {s['title'][:80]}")
+        answers_before = ai.answers
         try:
             source, info = (Path(s["url"]), {}) if a.file else download(s["url"])
             s["channel"] = s.get("channel") or info.get("channel") or info.get("uploader") or ""
             log(f"   {probe(source).duration / 60:.1f} мин, автор: {s['channel'] or '—'}")
             made, used = make_clips(s, source, ai, count - done, lo, hi, a.banner_position, send, done, failed)
             done += made
-        except PermissionError as e:
-            log(f"   пропуск: {e}")
-            state["videos"][s["id"]] = {"title": s["title"][:120], "skip": str(e)[:80],
-                                        "date": time.strftime("%Y-%m-%d")}
-            save_state(state)
-            continue
         except Exception as e:      # сбой мог быть случайным — видео не запоминаем, возьмём в другой раз
             failed.append(f"{s['title'][:60]}: {redact(str(e))[:300]}")
             log(f"   ОШИБКА видео: {e}")
+            if YT_BLOCK_HINT in str(e):   # YouTube не пускает — остальные видео тоже не скачаются
+                break
+            continue
+        if ai.ready() and ai.answers == answers_before:   # ИИ ни разу не ответил — видео не «сжигаем»
+            failed.append(f"{s['title'][:60]}: ИИ не ответил ({'; '.join(ai.errors[-2:])[:300]})")
             continue
         if not a.file:
             state["videos"][s["id"]] = {"title": s["title"][:120], "clips": made, "parts": used,

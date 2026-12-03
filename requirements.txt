@@ -1,5 +1,5 @@
 google-genai>=1.0      # Gemini — бесплатно (Google AI Studio)
-yt-dlp>=2026.10.0      # поиск и скачивание с YouTube
+yt-dlp[default]>=2026.10.0  # поиск и скачивание с YouTube (+ yt-dlp-ejs для задач YouTube на JavaScript)
 gdown>=5.0             # ссылки Google Drive
 requests>=2.31         # прямые ссылки, Telegram, OpenRouter
 Pillow>=10.0           # перенос заголовка по ширине

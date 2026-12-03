@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: "0 7 * * *"    # 09:00 по Киеву (GitHub считает время по UTC; может опоздать на 5–30 минут)
     - cron: "0 16 * * *"   # 18:00 по Киеву
+  push:                    # служебный запуск для проверки: меняется файл .github/run-now → бот запускается
+    branches: [main]
+    paths: [".github/run-now"]
   workflow_dispatch:
     inputs:
       video_url:
