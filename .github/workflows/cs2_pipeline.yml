@@ -113,8 +113,8 @@ jobs:
           fi
           git config user.name "cs2-highlights-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          [ -f logs/last.log ] && git add -f logs/last.log
-          [ -f state.json ] && git add state.json
+          if [ -f logs/last.log ]; then git add -f logs/last.log; fi
+          if [ -f state.json ]; then git add state.json; fi
           git diff --cached --quiet && exit 0
           git commit -m "state: использованные видео и журнал [skip ci]"
           for i in 1 2 3; do git pull --rebase --autostash && git push && exit 0; sleep 5; done
