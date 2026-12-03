@@ -5,9 +5,10 @@ on:
   workflow_dispatch:
     inputs:
       video_url:
-        description: "Ссылка на видео с геймплеем CS2 (YouTube, Google Drive или прямая ссылка на .mp4)"
-        required: true
+        description: "Ссылка на видео CS2 (YouTube, Google Drive, .mp4). ПУСТО — бот сам найдёт хайлайты про-игроков/Faceit"
+        required: false
         type: string
+        default: ""
       clips_count:
         description: "Сколько лучших хайлайтов нарезать"
         required: false
@@ -24,6 +25,9 @@ on:
         type: choice
         options: ["bottom", "top"]
         default: "bottom"
+
+permissions:
+  contents: write     # сохранить state.json — какие видео уже использованы (чтобы не повторяться)
 
 concurrency:
   group: cs2-pipeline
@@ -69,12 +73,24 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}   # необязательно: если YouTube не пускает сервер GitHub
           # параметры идут через переменные окружения, а не прямо в команду — так ссылка не сломает скрипт
           VIDEO_URL: ${{ inputs.video_url }}
           CLIPS_COUNT: ${{ inputs.clips_count }}
           CLIP_DURATION: ${{ inputs.clip_duration }}
           BANNER_POSITION: ${{ inputs.banner_position }}
         run: python -u scripts/process_cs2.py
+
+      - name: Запомнить использованные видео (state.json)
+        if: always()
+        run: |
+          [ -f state.json ] || exit 0
+          git config user.name "cs2-highlights-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "state: использованные видео [skip ci]"
+          for i in 1 2 3; do git pull --rebase --autostash && git push && exit 0; sleep 5; done
 
       - name: Сохранить клипы (Artifacts внизу страницы запуска, 3 дня)
         if: always()

@@ -134,6 +134,91 @@ def tc(t: float) -> str:
     return f"{int(t) // 60}:{int(t) % 60:02d}"
 
 
+# ───────────────────────────── 0. автопоиск видео ─────────────────────────────
+# Когда ссылку не дали, бот сам ищет на YouTube хайлайты про-игроков и Faceit. Стримеры не нужны:
+# видео с «stream / voice / handcam / reaction…» в названии отбрасываем сразу, а в каждом клипе дальше
+# проверяем, что не слышно голоса (детектор речи) и не видно вебки (Claude по кадрам).
+
+SEARCH_QUERIES = [
+    "cs2 pro highlights", "cs2 pov demo highlights", "faceit cs2 highlights", "cs2 major best moments",
+    "s1mple cs2 highlights", "donk cs2 highlights", "zywoo cs2 highlights", "m0nesy cs2 highlights",
+    "niko cs2 highlights", "ropz cs2 highlights", "cs2 ace pro", "cs2 clutch pro", "cs2 awp highlights pro",
+    "cs2 insane moments pro", "faceit level 10 cs2 pov",
+]
+BAD_WORDS = ["stream", "стрим", "voice", "голос", "handcam", "facecam", "webcam", "вебк", "reaction", "реакц",
+             "react", "twitch", "kick", "podcast", "interview", "интервью", "irl", "vlog", "tutorial", "guide",
+             "гайд", "обучен", "how to", "review", "обзор", "news", "новост", "live"]
+VIDEO_MIN, VIDEO_MAX = 120, 50 * 60     # 2–50 минут: короче — мало моментов, длиннее — долго качать
+MAX_SPEECH = 0.15                       # в клипе речь дольше 15 % времени — значит слышно голос, клип не берём
+STATE = ROOT / "state.json"             # какие видео и моменты уже использованы (коммитится из Actions)
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"videos": {}}
+
+
+def save_state(state: dict) -> None:
+    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def ytdlp_cookies() -> dict:
+    """YouTube иногда не пускает серверы GitHub («подтвердите, что вы не бот»). Тогда можно добавить секрет
+    YT_COOKIES — содержимое cookies.txt из браузера (расширение «Get cookies.txt LOCALLY»). Необязательно."""
+    c = os.getenv("YT_COOKIES", "").strip()
+    if not c:
+        return {}
+    f = TEMP / "cookies.txt"
+    TEMP.mkdir(exist_ok=True)
+    f.write_text(c + "\n", encoding="utf-8")
+    return {"cookiefile": str(f)}
+
+
+def search_videos(state: dict, limit: int = 3) -> list[dict]:
+    """Ищет на YouTube подходящие видео, которых ещё не было. Чем больше просмотров — тем выше в списке,
+    но запросы перемешиваются, чтобы каждый запуск приносил разное."""
+    import random
+    import yt_dlp
+    queries = random.sample(SEARCH_QUERIES, k=min(5, len(SEARCH_QUERIES)))
+    found: dict[str, dict] = {}
+    with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "extract_flat": True, **ytdlp_cookies()}) as y:
+        for q in queries:
+            try:
+                res = y.extract_info(f"ytsearch15:{q}", download=False)
+            except Exception as e:
+                log(f"   поиск «{q}» не удался: {type(e).__name__}")
+                continue
+            for e in res.get("entries") or []:
+                vid, title = e.get("id"), (e.get("title") or "")
+                dur = int(e.get("duration") or 0)
+                low = f"{title} {e.get('channel') or ''}".lower()
+                if not vid or vid in state["videos"] or vid in found:
+                    continue
+                if not VIDEO_MIN <= dur <= VIDEO_MAX or any(w in low for w in BAD_WORDS):
+                    continue
+                found[vid] = {"id": vid, "url": f"https://www.youtube.com/watch?v={vid}", "title": title,
+                              "channel": e.get("channel") or "", "views": int(e.get("view_count") or 0)}
+    best = sorted(found.values(), key=lambda v: v["views"], reverse=True)[:limit * 3]
+    random.shuffle(best)
+    return best[:limit]
+
+
+def speech_ratio(source: Path, start: float, dur: float) -> float:
+    """Доля времени клипа, где звучит речь (детектор Silero VAD из faster-whisper, работает на CPU за секунды).
+    Выстрелы и шаги речью не считаются; комментатор, стример или войс — считаются."""
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+    p = run_ffmpeg(["-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(source), "-vn", "-ac", "1", "-ar", "16000",
+                    "-f", "s16le", "-"], "звук клипа")
+    audio = np.frombuffer(p.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    if len(audio) == 0:
+        return 0.0
+    opts = VadOptions(threshold=0.6, min_speech_duration_ms=300, min_silence_duration_ms=300)
+    speech = sum(s["end"] - s["start"] for s in get_speech_timestamps(audio, vad_options=opts))
+    return speech / len(audio)
+
+
 # ───────────────────────────── 1. скачивание ─────────────────────────────
 
 def download(url: str) -> Path:
@@ -158,7 +243,7 @@ def download(url: str) -> Path:
         log("YouTube / Twitch / Kick / соцсети → yt-dlp")
         opts = {"format": "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b",
                 "outtmpl": str(TEMP / "source.%(ext)s"), "merge_output_format": "mp4",
-                "noplaylist": True, "quiet": True, "no_warnings": True}
+                "noplaylist": True, "quiet": True, "no_warnings": True, **ytdlp_cookies()}
         with yt_dlp.YoutubeDL(opts) as y:
             y.download([url])
         got = next((p for p in TEMP.glob("source.*") if p.suffix != ".part"), None)
@@ -214,10 +299,16 @@ SYSTEM = """Ты — монтажёр вирусных CS2-клипов для T
   Примеры: «КАК ОН ЭТО ВЫТАЩИЛ?!», «1 В 5 НА ПОСЛЕДНЕЙ СЕКУНДЕ», «КОГДА ТИММЕЙТ ЗАТУПИЛ».
   Без эмодзи и кавычек. Не выдумывай того, чего не видно на кадрах (если не уверен — общий интригующий хук).
 - description: 1–2 коротких живых предложения для поста + в конце хэштеги:
-  #cs2 #кс2 #cs2clips #counterstrike2 #cs2highlights и 1–3 по ситуации (#clutch #ace #awp и т.п.)."""
+  #cs2 #кс2 #cs2clips #counterstrike2 #cs2highlights и 1–3 по ситуации (#clutch #ace #awp и т.п.).
+- clean_gameplay: true ТОЛЬКО если на всех кадрах сам игровой экран CS2 (матч, POV, демка, хайлайт турнира)
+  БЕЗ вебки/лица/рук стримера, без оверлеев стрима (чат, донаты, алерты), не меню и не видео-реакция.
+  Иначе false.
+- reason: коротко, почему clean_gameplay такой."""
 
-SCHEMA = {"type": "object", "additionalProperties": False, "required": ["title", "description"],
-          "properties": {"title": {"type": "string"}, "description": {"type": "string"}}}
+SCHEMA = {"type": "object", "additionalProperties": False,
+          "required": ["title", "description", "clean_gameplay", "reason"],
+          "properties": {"title": {"type": "string"}, "description": {"type": "string"},
+                         "clean_gameplay": {"type": "boolean"}, "reason": {"type": "string"}}}
 
 
 def frames(source: Path, times: list[float], tag: str) -> list[Path]:
@@ -449,9 +540,54 @@ def notify(text: str) -> None:
 
 # ───────────────────────────── главный сценарий ─────────────────────────────
 
+def make_clips(source: Path, src_url: str, need: int, clip_len: float, client, banner_position: str,
+               send: bool, done: int, failed: list[str]) -> tuple[int, list[float]]:
+    """Нарезает из одного исходника до `need` клипов. Каждый момент проверяется: не слышно ли голоса
+    (детектор речи) и не видно ли вебки стримера (Claude по кадрам). Возвращает (сколько сделано, какие пики)."""
+    peaks = find_peaks(source, need * 3, clip_len)          # с запасом: часть моментов отсеется
+    log("Кандидаты: " + ", ".join(f"{tc(t)} (+{p} дБ)" for t, p in peaks))
+    made, used = 0, []
+    for peak, power in sorted(peaks, key=lambda x: x[1], reverse=True):   # сначала самые громкие
+        if made >= need:
+            break
+        start = max(0.0, peak - PRE_PEAK)
+        n = done + made + 1
+        try:
+            sr = speech_ratio(source, start, clip_len)
+            if sr > MAX_SPEECH:
+                log(f"   {tc(peak)}: слышно голос ({sr:.0%} времени) — пропуск")
+                continue
+            text = None
+            if client:
+                imgs = frames(source, [start + 0.5, peak, start + clip_len - 1.0], f"c{n}_{int(peak)}")
+                text = ask_claude(client, imgs, power)
+                if text and not text.get("clean_gameplay", True):
+                    log(f"   {tc(peak)}: не чистый геймплей ({text.get('reason', '')}) — пропуск")
+                    continue
+            title = (text or {}).get("title") or FALLBACK_TITLE
+            desc = (text or {}).get("description") or ""
+            if "#cs2" not in desc:
+                desc = f"{desc}\n\n{HASHTAGS}".strip()
+            log(f"Клип {n}: пик {tc(peak)}, речь {sr:.0%}, «{title}»")
+            out = render(source, start, clip_len, title, OUTPUT / f"cs2_clip_{n:02d}.mp4", banner_position)
+            caption = f"{title}\n\n{desc}"
+            (OUTPUT / f"cs2_clip_{n:02d}.txt").write_text(f"{caption}\n\nисходник: {src_url}\n", encoding="utf-8")
+            if send:
+                # последняя строка — только для тебя (откуда момент); в пост её копировать не нужно
+                send_video(out, f"{caption}\n\n🔗 исходник: {src_url}")
+                log("   отправлен в Telegram")
+            made += 1
+            used.append(peak)
+        except Exception as e:
+            failed.append(f"клип {n} ({tc(peak)}): {redact(str(e))[:300]}")
+            log(f"   ОШИБКА клипа {n}: {e}\n{traceback.format_exc(limit=2)}")
+    return made, used
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="CS2-хайлайты из видео → вертикальные клипы → Telegram")
-    ap.add_argument("--url", default=os.getenv("VIDEO_URL", ""), help="ссылка: YouTube, Google Drive, прямой .mp4")
+    ap = argparse.ArgumentParser(description="CS2-хайлайты → вертикальные клипы → Telegram")
+    ap.add_argument("--url", default=os.getenv("VIDEO_URL", ""),
+                    help="ссылка: YouTube, Google Drive, прямой .mp4. Пусто — бот сам ищет видео на YouTube")
     ap.add_argument("--file", help="локальный файл вместо ссылки (для проверки)")
     ap.add_argument("--count", type=int, default=int(os.getenv("CLIPS_COUNT") or 5))
     ap.add_argument("--duration", type=float, default=float(os.getenv("CLIP_DURATION") or 15))
@@ -470,65 +606,58 @@ def main() -> int:
     if send and not (os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_ADMIN_ID")):
         log("Нет TELEGRAM_BOT_TOKEN / TELEGRAM_ADMIN_ID — клипы будут только в output/")
         send = False
-    if not (a.file or a.url):
-        log("Нет ссылки: --url <ссылка> (в Actions — поле video_url)")
-        return 2
     TEMP.mkdir(exist_ok=True)
     OUTPUT.mkdir(exist_ok=True)
+    state = load_state()
 
-    # 1–2. скачать и найти хайлайты; без исходника продолжать нечего — сообщаем и выходим
-    try:
-        source = Path(a.file).resolve() if a.file else download(a.url)
-        log(f"Исходник: {source.name}, {probe(source).duration / 60:.1f} мин")
-        peaks = find_peaks(source, count, clip_len)
-    except Exception as e:
-        log(f"ОШИБКА: {e}")
-        if send:
-            notify(f"❌ Не получилось обработать видео:\n{a.url or a.file}\n{redact(str(e))[:500]}")
-        return 1
-    if not peaks:
-        log("Хайлайтов не нашлось (видео слишком короткое?)")
-        if send:
-            notify(f"🤷 В видео не нашлось хайлайтов:\n{a.url}")
-        return 0
-    log("Хайлайты: " +", ".join(f"{tc(t)} (+{p} дБ)" for t, p in peaks))
+    # откуда брать видео: файл → ссылка → автопоиск на YouTube (до 3 видео за запуск, пока не наберём count)
+    if a.file:
+        sources = [{"id": Path(a.file).name, "url": str(Path(a.file).resolve()), "title": Path(a.file).name}]
+    elif a.url.strip():
+        sources = [{"id": a.url.strip(), "url": a.url.strip(), "title": a.url.strip()}]
+    else:
+        log("Ссылки нет — ищу хайлайты про-игроков и Faceit на YouTube…")
+        sources = search_videos(state)
+        if not sources:
+            log("Новых подходящих видео не нашлось")
+            if send:
+                notify("🤷 Не нашёл новых CS2-хайлайтов без стримеров. Дай ссылку вручную или попробуй позже.")
+            return 1
+        for s in sources:
+            log(f"   найдено: {s['title'][:70]} ({s['channel']}, {s['views']:,} просм.)")
 
     client = None
     if os.getenv("ANTHROPIC_API_KEY"):
         import anthropic
         client = anthropic.Anthropic()
     else:
-        log(f"Нет ANTHROPIC_API_KEY — заголовок «{FALLBACK_TITLE}» и стандартные хэштеги")
+        log(f"Нет ANTHROPIC_API_KEY — заголовок «{FALLBACK_TITLE}», вебку стримера проверить нечем")
 
-    # 3–5. по каждому хайлайту: заголовок → монтаж → отправка; ошибка одного не останавливает остальные
-    sent, failed = 0, []
-    for n, (peak, power) in enumerate(peaks, 1):
-        start = max(0.0, peak - PRE_PEAK)
+    done, failed = 0, []
+    for s in sources:
+        if done >= count:
+            break
+        log(f"Видео: {s['title'][:80]}")
         try:
-            log(f"Клип {n}/{len(peaks)}: пик {tc(peak)}, клип {tc(start)}–{tc(start + clip_len)}")
-            text = None
-            if client:
-                imgs = frames(source, [start + 0.5, peak, start + clip_len - 1.0], f"c{n}")
-                text = ask_claude(client, imgs, power)
-            title = (text or {}).get("title") or FALLBACK_TITLE
-            desc = (text or {}).get("description") or ""
-            if "#cs2" not in desc:
-                desc = f"{desc}\n\n{HASHTAGS}".strip()
-            log(f"   заголовок: «{title}»")
-            out = render(source, start, clip_len, title, OUTPUT / f"cs2_clip_{n:02d}.mp4", a.banner_position)
-            (OUTPUT / f"cs2_clip_{n:02d}.txt").write_text(f"{title}\n\n{desc}\n", encoding="utf-8")
-            if send:
-                send_video(out, f"{title}\n\n{desc}")
-                log("   отправлен в Telegram")
-            sent += 1
-        except Exception as e:
-            failed.append(f"клип {n} ({tc(peak)}): {redact(str(e))[:300]}")
-            log(f"   ОШИБКА клипа {n}: {e}\n{traceback.format_exc(limit=2)}")
-    log(f"Итог: готово {sent} из {len(peaks)}" + (f", ошибок: {len(failed)}" if failed else ""))
-    if send and failed:
-        notify(f"⚠️ Готово {sent} из {len(peaks)}. Не получилось:\n" + "\n".join(failed)
-               + "\nВсе готовые клипы есть в Artifacts запуска (3 дня).")
-    return 0 if sent else 1
+            source = Path(s["url"]) if a.file else download(s["url"])
+            log(f"   {probe(source).duration / 60:.1f} мин")
+            made, used = make_clips(source, s["url"], count - done, clip_len, client, a.banner_position,
+                                    send, done, failed)
+            done += made
+        except Exception as e:      # видео не скачалось / без звука — берём следующее
+            failed.append(f"{s['title'][:60]}: {redact(str(e))[:300]}")
+            log(f"   ОШИБКА видео: {e}")
+            made, used = 0, []
+        if not a.file:              # запоминаем, чтобы в следующий раз не брать то же видео
+            state["videos"][s["id"]] = {"title": s["title"][:120], "clips": made, "peaks": used,
+                                        "date": time.strftime("%Y-%m-%d")}
+            save_state(state)
+
+    log(f"Итог: готово {done} из {count}" + (f", ошибок: {len(failed)}" if failed else ""))
+    if send and (failed or done < count):
+        notify(f"⚠️ Готово {done} из {count}." + ("\nНе получилось:\n" + "\n".join(failed) if failed else "")
+               + ("\nОстальные моменты отсеяны: в них слышно голос или видно вебку." if done < count else ""))
+    return 0 if done else 1
 
 
 if __name__ == "__main__":

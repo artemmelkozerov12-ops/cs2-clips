@@ -21,6 +21,11 @@
   bottom y=1420, loudnorm I=-14:TP=-1.5:LRA=11, libx264 fast crf 23 yuv420p, aac 128k, < 50 МБ, 60 fps.
 - **Правки пользователя:** баннер — стоп-кадр посередине ролика (`BANNER_MODE = "freeze"`; режим ТЗ «поверх
   всего клипа, mp4 по кругу» = `overlay`); получатель — `TELEGRAM_ADMIN_ID` (в ТЗ был TELEGRAM_CHAT_ID).
+- **Без стримеров (решение 03.12.2026):** только хайлайты про-игроков / Faceit / турниров, без голоса и вебки
+  стримера. Пустая ссылка → `search_videos()` ищет на YouTube (SEARCH_QUERIES, стоп-слова BAD_WORDS в названии),
+  до 3 видео за запуск, использованные — в `state.json` (коммит из workflow). Каждый момент: `speech_ratio()`
+  (Silero VAD из faster-whisper) > 15 % → пропуск; Claude `clean_gameplay=false` (вебка, чат, меню) → пропуск.
+  На YouTube пользователь не заливает и голоса нет → пик мата не нужен. Секрет `YT_COOKIES` — необязательный.
 - Шрифт Montserrat Bold качается в workflow в assets/font.ttf (в git не лежит), запасной — DejaVu Sans Bold.
 
 ## Запуск
