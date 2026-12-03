@@ -1,0 +1,10 @@
+21:19:13 Ищу на YouTube видео про CS2…
+21:19:26    найдено: 30 ВЕЩЕЙ, Которые ТЫ ДЕЛАЛ НЕ ПРАВИЛЬНО в CS2! (, 0 просм.)
+21:19:26    найдено: A COMPLETE GUIDE FOR BEGINNERS IN CS 2 (, 0 просм.)
+21:19:26    найдено: Counter-Strike 2: Tips for Beginners (, 0 просм.)
+21:19:26 Видео: 30 ВЕЩЕЙ, Которые ТЫ ДЕЛАЛ НЕ ПРАВИЛЬНО в CS2!
+ERROR: [youtube] UIjCiaGjf9Q: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+21:19:28    ОШИБКА видео: YouTube не пускает сервер GitHub («подтвердите, что вы не бот»). Добавь секрет YT_COOKIES — см. README, раздел «YouTube не пускает».
+21:19:28 Итог: готово 0 из 3, ошибок: 1
+21:19:28 не отправилось сообщение: Telegram sendMessage: Forbidden: the bot can't send messages to the bot
+
