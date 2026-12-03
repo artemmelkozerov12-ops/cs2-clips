@@ -15,8 +15,10 @@
 - Скачивание: yt-dlp / gdown (Drive) / requests (прямой mp4) → temp/source.mp4.
 - Хайлайты: RMS с шагом 0,5 с (numpy/scipy), всплеск над медианой 60 с; клип = пик −3,5 с … +остаток;
   между клипами ≥ 20 с.
-- Заголовок/описание: Claude API. В ТЗ стояли устаревшие claude-3-5-*; взят `claude-haiku-5-5` (ТЗ: haiku для
-  скорости), effort low, structured outputs (JSON-схема), Claude видит 3 кадра клипа.
+- Заголовок/описание/проверка вебки: **только бесплатные модели** (решение 03.12.2026, вместо Claude из ТЗ):
+  класс `AI` — Gemini (GEMINI_API_KEY, _2; список GEMINI_MODELS как у бота Колотая, JSON-схема), запасной —
+  OpenRouter `:free` с картинками (список берётся из каталога openrouter.ai/api/v1/models при запуске).
+  Видит 3 кадра клипа.
 - Монтаж: размытый фон boxblur 20:5 + затемнение, геймплей 1080×608, drawtext y=260 с переносом, баннер 900 px,
   bottom y=1420, loudnorm I=-14:TP=-1.5:LRA=11, libx264 fast crf 23 yuv420p, aac 128k, < 50 МБ, 60 fps.
 - **Правки пользователя:** баннер — стоп-кадр посередине ролика (`BANNER_MODE = "freeze"`; режим ТЗ «поверх
@@ -24,7 +26,7 @@
 - **Без стримеров (решение 03.12.2026):** только хайлайты про-игроков / Faceit / турниров, без голоса и вебки
   стримера. Пустая ссылка → `search_videos()` ищет на YouTube (SEARCH_QUERIES, стоп-слова BAD_WORDS в названии),
   до 3 видео за запуск, использованные — в `state.json` (коммит из workflow). Каждый момент: `speech_ratio()`
-  (Silero VAD из faster-whisper) > 15 % → пропуск; Claude `clean_gameplay=false` (вебка, чат, меню) → пропуск.
+  (Silero VAD из faster-whisper) > 15 % → пропуск; ИИ `clean_gameplay=false` (вебка, чат, меню) → пропуск.
   На YouTube пользователь не заливает и голоса нет → пик мата не нужен. Секрет `YT_COOKIES` — необязательный.
 - Шрифт Montserrat Bold качается в workflow в assets/font.ttf (в git не лежит), запасной — DejaVu Sans Bold.
 

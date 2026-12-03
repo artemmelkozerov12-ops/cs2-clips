@@ -5,7 +5,8 @@
                      прямая ссылка на .mp4 — requests.
 2. find_peaks()    — вынимаем звук (ffmpeg → numpy), считаем RMS-громкость с шагом 0,5 с и ищем всплески:
                      выстрелы, взрывы, клатчи, крики в войсе. Нейросетей нет — быстро даже на CPU.
-3. ask_claude()    — Claude смотрит 3 кадра клипа и пишет хук-заголовок капсом + описание с хэштегами.
+3. AI.ask()        — бесплатная Gemini (запасная — OpenRouter :free) смотрит 3 кадра: хук капсом, описание
+                     с хэштегами и проверка «чистый геймплей, без вебки стримера».
 4. render()        — монтаж: размытый фон + геймплей 16:9 по центру + заголовок сверху + баннер на
                      стоп-кадре посередине ролика + loudnorm + libx264, файл гарантированно < 50 МБ.
 5. send_video()    — отправка в личку Telegram (sendVideo на TELEGRAM_ADMIN_ID).
@@ -58,9 +59,8 @@ BANNER_CHROMA = ""                  # убрать зелёный фон у bann
 LOUDNORM = "I=-14:TP=-1.5:LRA=11"
 CRF, PRESET, AUDIO_BR = 23, "fast", 128   # libx264 / aac 128k
 MAX_MB = 45                         # потолок битрейта считаем под 45 МБ (лимит Telegram Bot API — 50 МБ)
-CLAUDE_MODEL = "claude-haiku-5-5"   # быстрая и дешёвая модель для заголовков (ТЗ: «haiku для скорости»)
 HASHTAGS = "#cs2 #кс2 #cs2clips #counterstrike2 #cs2highlights"
-FALLBACK_TITLE = "СМОТРИ ДО КОНЦА"  # если Claude недоступен
+FALLBACK_TITLE = "СМОТРИ ДО КОНЦА"  # если ИИ недоступен
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
 
 
@@ -72,7 +72,7 @@ def log(msg: str) -> None:
 
 def redact(text: str) -> str:
     """Вырезает секреты из текста (адрес Telegram с токеном может попасть в текст ошибки)."""
-    for name in ("TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY"):
+    for name in ("TELEGRAM_BOT_TOKEN", "GEMINI_API_KEY", "GEMINI_API_KEY_2", "OPENROUTER_API_KEY"):
         v = os.getenv(name)
         if v and len(v) > 6:
             text = text.replace(v, f"<{name}>")
@@ -86,7 +86,7 @@ def load_dotenv(path: Path) -> None:
             if "=" in line and not line.lstrip().startswith("#"):
                 k, v = line.split("=", 1)
                 os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-    for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_ADMIN_ID", "ANTHROPIC_API_KEY"):
+    for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_ADMIN_ID", "GEMINI_API_KEY", "GEMINI_API_KEY_2", "OPENROUTER_API_KEY"):
         if os.getenv(k):
             os.environ[k] = os.environ[k].strip()
 
@@ -137,7 +137,7 @@ def tc(t: float) -> str:
 # ───────────────────────────── 0. автопоиск видео ─────────────────────────────
 # Когда ссылку не дали, бот сам ищет на YouTube хайлайты про-игроков и Faceit. Стримеры не нужны:
 # видео с «stream / voice / handcam / reaction…» в названии отбрасываем сразу, а в каждом клипе дальше
-# проверяем, что не слышно голоса (детектор речи) и не видно вебки (Claude по кадрам).
+# проверяем, что не слышно голоса (детектор речи) и не видно вебки (Gemini по кадрам).
 
 SEARCH_QUERIES = [
     "cs2 pro highlights", "cs2 pov demo highlights", "faceit cs2 highlights", "cs2 major best moments",
@@ -147,7 +147,7 @@ SEARCH_QUERIES = [
 ]
 BAD_WORDS = ["stream", "стрим", "voice", "голос", "handcam", "facecam", "webcam", "вебк", "reaction", "реакц",
              "react", "twitch", "kick", "podcast", "interview", "интервью", "irl", "vlog", "tutorial", "guide",
-             "гайд", "обучен", "how to", "review", "обзор", "news", "новост", "live"]
+             "гайд", "обучен", "how to", "subs", "comms", "войс", "review", "обзор", "news", "новост", "live"]
 VIDEO_MIN, VIDEO_MAX = 120, 50 * 60     # 2–50 минут: короче — мало моментов, длиннее — долго качать
 MAX_SPEECH = 0.15                       # в клипе речь дольше 15 % времени — значит слышно голос, клип не берём
 STATE = ROOT / "state.json"             # какие видео и моменты уже использованы (коммитится из Actions)
@@ -243,7 +243,8 @@ def download(url: str) -> Path:
         log("YouTube / Twitch / Kick / соцсети → yt-dlp")
         opts = {"format": "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b",
                 "outtmpl": str(TEMP / "source.%(ext)s"), "merge_output_format": "mp4",
-                "noplaylist": True, "quiet": True, "no_warnings": True, **ytdlp_cookies()}
+                "noplaylist": True, "quiet": True, "no_warnings": True, "noprogress": True, "ffmpeg_location": ffmpeg_exe(),
+                **ytdlp_cookies()}
         with yt_dlp.YoutubeDL(opts) as y:
             y.download([url])
         got = next((p for p in TEMP.glob("source.*") if p.suffix != ".part"), None)
@@ -291,7 +292,13 @@ def find_peaks(source: Path, count: int, clip_len: float) -> list[tuple[float, f
     return sorted(picked)
 
 
-# ───────────────────────────── 3. Claude: заголовок и описание ─────────────────────────────
+# ───────────────────────────── 3. ИИ (бесплатно): заголовок, описание, проверка вебки ─────────────────────────────
+# Как в боте Колотая: бесплатная Gemini (Google AI Studio), модели перебираются по списку — перегружена одна,
+# отвечает следующая. Запасной вариант — бесплатные модели OpenRouter (ID с «:free», понимают картинки):
+# их список меняется, поэтому бот каждый раз сам берёт актуальный из каталога OpenRouter.
+
+GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.7-flash", "gemini-flash-lite-latest",
+                 "gemini-3.5-flash-lite"]
 
 SYSTEM = """Ты — монтажёр вирусных CS2-клипов для TikTok, YouTube Shorts и Reels. Тебе показывают 3 кадра
 из 10–22-секундного хайлайта (начало, пик, конец) и громкость пика. Придумай:
@@ -305,14 +312,13 @@ SYSTEM = """Ты — монтажёр вирусных CS2-клипов для T
   Иначе false.
 - reason: коротко, почему clean_gameplay такой."""
 
-SCHEMA = {"type": "object", "additionalProperties": False,
-          "required": ["title", "description", "clean_gameplay", "reason"],
+SCHEMA = {"type": "object", "required": ["title", "description", "clean_gameplay", "reason"],
           "properties": {"title": {"type": "string"}, "description": {"type": "string"},
                          "clean_gameplay": {"type": "boolean"}, "reason": {"type": "string"}}}
 
 
 def frames(source: Path, times: list[float], tag: str) -> list[Path]:
-    """Кадры 640 px шириной в JPEG — Claude смотрит на них, чтобы заголовок был про то, что на экране."""
+    """Кадры 640 px шириной в JPEG — ИИ смотрит на них, чтобы заголовок был про то, что на экране."""
     out = []
     for k, t in enumerate(times):
         f = TEMP / f"{tag}_f{k}.jpg"
@@ -322,38 +328,84 @@ def frames(source: Path, times: list[float], tag: str) -> list[Path]:
     return out
 
 
-def ask_claude(client, images: list[Path], power: float) -> dict | None:
-    """Один запрос к Claude на клип. Ответ — строго JSON по схеме (structured outputs). None — если не вышло."""
-    import anthropic
-    content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
-                                            "data": base64.standard_b64encode(p.read_bytes()).decode()}}
-               for p in images]
-    content.append({"type": "text", "text": f"Всплеск громкости на пике: +{power} дБ. Придумай заголовок и описание."})
-    try:
-        r = client.messages.create(
-            model=CLAUDE_MODEL, max_tokens=4000, system=SYSTEM,
-            output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-            messages=[{"role": "user", "content": content}])
-    except anthropic.AuthenticationError:
-        log("   Claude: неверный ANTHROPIC_API_KEY")
+class AI:
+    """Gemini (1–2 бесплатных ключа) → запасной OpenRouter :free. Уставшая модель (лимит, ошибка) в этом
+    запуске больше не дёргается. Ответ — JSON по SCHEMA; None — если не ответил никто."""
+
+    def __init__(self):
+        self.gemini = []
+        keys = [k for k in (os.getenv("GEMINI_API_KEY"), os.getenv("GEMINI_API_KEY_2")) if k]
+        if keys:
+            from google import genai
+            from google.genai import types
+            self.types = types
+            self.gemini = [genai.Client(api_key=k, http_options=types.HttpOptions(timeout=90_000)) for k in keys]
+        self.or_key = os.getenv("OPENROUTER_API_KEY", "")
+        self.or_models: list[str] | None = None
+        self.dead: set[str] = set()
+
+    def ready(self) -> bool:
+        return bool(self.gemini or self.or_key)
+
+    def ask(self, images: list[Path], power: float) -> dict | None:
+        prompt = f"Всплеск громкости на пике: +{power} дБ. Придумай заголовок и описание, оцени кадры."
+        return self._gemini(images, prompt) or self._openrouter(images, prompt)
+
+    def _gemini(self, images: list[Path], prompt: str) -> dict | None:
+        if not self.gemini:
+            return None
+        t = self.types
+        parts = [t.Part.from_bytes(data=p.read_bytes(), mime_type="image/jpeg") for p in images] + [prompt]
+        conf = t.GenerateContentConfig(system_instruction=SYSTEM, temperature=0.6,
+                                       response_mime_type="application/json", response_schema=SCHEMA)
+        for m in GEMINI_MODELS:                       # сначала лучшая модель на всех ключах, потом следующая
+            for ci, client in enumerate(self.gemini):
+                key = f"g{ci}:{m}"
+                if key in self.dead:
+                    continue
+                try:
+                    r = client.models.generate_content(model=m, contents=parts, config=conf)
+                    d = json.loads(r.text or "")
+                    d["model"] = m
+                    return d
+                except Exception as e:            # лимит, перегрузка, нет модели, кривой JSON
+                    self.dead.add(key)
+                    log(f"   Gemini {m} (ключ {ci + 1}): {type(e).__name__} {getattr(e, 'code', '')} — дальше")
         return None
-    except anthropic.RateLimitError:
-        log("   Claude: лимит запросов — заголовок по умолчанию")
-        return None
-    except anthropic.APIStatusError as e:
-        log(f"   Claude: ошибка API {e.status_code}")
-        return None
-    except anthropic.APIConnectionError:
-        log("   Claude: нет связи")
-        return None
-    if r.stop_reason != "end_turn":                 # отказ или обрыв — ответ неполный
-        log(f"   Claude: ответ не дописан ({r.stop_reason})")
-        return None
-    text = next((b.text for b in r.content if b.type == "text"), "")
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        log("   Claude: кривой JSON")
+
+    def _openrouter(self, images: list[Path], prompt: str) -> dict | None:
+        if not self.or_key:
+            return None
+        if self.or_models is None:                    # актуальные бесплатные модели с картинками
+            try:
+                data = requests.get("https://openrouter.ai/api/v1/models", timeout=30).json()["data"]
+                self.or_models = [m["id"] for m in data if m["id"].endswith(":free")
+                                  and "image" in ((m.get("architecture") or {}).get("input_modalities") or [])]
+                log(f"   OpenRouter: бесплатных моделей с картинками — {len(self.or_models)}")
+            except (requests.RequestException, ValueError, KeyError):
+                self.or_models = []
+        content = [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,"
+                                                      + base64.standard_b64encode(p.read_bytes()).decode()}}
+                   for p in images]
+        content.append({"type": "text", "text": prompt + "\nОтветь ТОЛЬКО JSON-объектом с полями "
+                        "title, description, clean_gameplay (true/false), reason."})
+        for m in self.or_models:
+            if m in self.dead:
+                continue
+            try:
+                r = requests.post("https://openrouter.ai/api/v1/chat/completions", timeout=120,
+                                  headers={"Authorization": f"Bearer {self.or_key}"},
+                                  json={"model": m, "messages": [{"role": "system", "content": SYSTEM},
+                                                                 {"role": "user", "content": content}]})
+                text = r.json()["choices"][0]["message"]["content"] or ""
+                d = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+                if not isinstance(d.get("title"), str):
+                    raise ValueError("нет title")
+                d["model"] = m
+                return d
+            except Exception as e:
+                self.dead.add(m)
+                log(f"   OpenRouter {m}: {type(e).__name__} — дальше")
         return None
 
 
@@ -540,10 +592,19 @@ def notify(text: str) -> None:
 
 # ───────────────────────────── главный сценарий ─────────────────────────────
 
-def make_clips(source: Path, src_url: str, need: int, clip_len: float, client, banner_position: str,
+def ask_ai_logged(ai: "AI", imgs: list[Path], power: float) -> dict | None:
+    d = ai.ask(imgs, power)
+    if d:
+        log(f"   ИИ ({d.get('model')}): чистый геймплей={d.get('clean_gameplay')} — {d.get('reason', '')[:80]}")
+    else:
+        log("   ИИ не ответил — заголовок по умолчанию")
+    return d
+
+
+def make_clips(source: Path, src_url: str, need: int, clip_len: float, ai: "AI", banner_position: str,
                send: bool, done: int, failed: list[str]) -> tuple[int, list[float]]:
     """Нарезает из одного исходника до `need` клипов. Каждый момент проверяется: не слышно ли голоса
-    (детектор речи) и не видно ли вебки стримера (Claude по кадрам). Возвращает (сколько сделано, какие пики)."""
+    (детектор речи) и не видно ли вебки стримера (ИИ по кадрам). Возвращает (сколько сделано, какие пики)."""
     peaks = find_peaks(source, need * 3, clip_len)          # с запасом: часть моментов отсеется
     log("Кандидаты: " + ", ".join(f"{tc(t)} (+{p} дБ)" for t, p in peaks))
     made, used = 0, []
@@ -558,9 +619,9 @@ def make_clips(source: Path, src_url: str, need: int, clip_len: float, client, b
                 log(f"   {tc(peak)}: слышно голос ({sr:.0%} времени) — пропуск")
                 continue
             text = None
-            if client:
+            if ai.ready():
                 imgs = frames(source, [start + 0.5, peak, start + clip_len - 1.0], f"c{n}_{int(peak)}")
-                text = ask_claude(client, imgs, power)
+                text = ask_ai_logged(ai, imgs, power)
                 if text and not text.get("clean_gameplay", True):
                     log(f"   {tc(peak)}: не чистый геймплей ({text.get('reason', '')}) — пропуск")
                     continue
@@ -626,12 +687,9 @@ def main() -> int:
         for s in sources:
             log(f"   найдено: {s['title'][:70]} ({s['channel']}, {s['views']:,} просм.)")
 
-    client = None
-    if os.getenv("ANTHROPIC_API_KEY"):
-        import anthropic
-        client = anthropic.Anthropic()
-    else:
-        log(f"Нет ANTHROPIC_API_KEY — заголовок «{FALLBACK_TITLE}», вебку стримера проверить нечем")
+    ai = AI()
+    if not ai.ready():
+        log(f"Нет GEMINI_API_KEY / OPENROUTER_API_KEY — заголовок «{FALLBACK_TITLE}», вебку проверить нечем")
 
     done, failed = 0, []
     for s in sources:
@@ -641,13 +699,13 @@ def main() -> int:
         try:
             source = Path(s["url"]) if a.file else download(s["url"])
             log(f"   {probe(source).duration / 60:.1f} мин")
-            made, used = make_clips(source, s["url"], count - done, clip_len, client, a.banner_position,
+            made, used = make_clips(source, s["url"], count - done, clip_len, ai, a.banner_position,
                                     send, done, failed)
             done += made
-        except Exception as e:      # видео не скачалось / без звука — берём следующее
-            failed.append(f"{s['title'][:60]}: {redact(str(e))[:300]}")
+        except Exception as e:      # видео не скачалось / без звука — берём следующее (и не запоминаем его:
+            failed.append(f"{s['title'][:60]}: {redact(str(e))[:300]}")   # сбой мог быть случайным)
             log(f"   ОШИБКА видео: {e}")
-            made, used = 0, []
+            continue
         if not a.file:              # запоминаем, чтобы в следующий раз не брать то же видео
             state["videos"][s["id"]] = {"title": s["title"][:120], "clips": made, "peaks": used,
                                         "date": time.strftime("%Y-%m-%d")}

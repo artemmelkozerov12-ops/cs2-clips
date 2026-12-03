@@ -70,7 +70,9 @@ jobs:
 
       - name: Нарезка и отправка в Telegram
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}         # бесплатно, тот же ключ, что у бота Колотая
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}     # необязательно: второй ключ — больше лимит
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }} # необязательно: запасные бесплатные модели
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
           YT_COOKIES: ${{ secrets.YT_COOKIES }}   # необязательно: если YouTube не пускает сервер GitHub
