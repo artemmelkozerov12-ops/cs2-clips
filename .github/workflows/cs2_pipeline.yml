@@ -1,11 +1,15 @@
 name: CS2 Clips
 
-# Запуск: вкладка Actions → «CS2 Clips» → Run workflow → (ссылку можно не вставлять) → Run workflow.
+# Сам запускается каждый день в 09:00 и 18:00 по Киеву (3 ролика за раз).
+# Вручную: вкладка Actions → «CS2 Clips» → Run workflow → (ссылку можно не вставлять) → Run workflow.
 on:
+  schedule:
+    - cron: "0 7 * * *"    # 09:00 по Киеву (GitHub считает время по UTC; может опоздать на 5–30 минут)
+    - cron: "0 16 * * *"   # 18:00 по Киеву
   workflow_dispatch:
     inputs:
       video_url:
-        description: "Ссылка на видео (YouTube — только Creative Commons). ПУСТО — бот сам найдёт русские видео про CS2"
+        description: "Ссылка на видео. ПУСТО — бот сам найдёт видео про CS2"
         required: false
         type: string
         default: ""

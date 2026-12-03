@@ -1,37 +1,3 @@
 {
- "videos": {
-  "S7_KptuoYNg": {
-   "title": "https://www.youtube.com/watch?v=S7_KptuoYNg",
-   "clips": 2,
-   "peaks": [
-    184.5,
-    147.5
-   ],
-   "date": "2026-12-03"
-  },
-  "xdstSkyavew": {
-   "title": "https://www.youtube.com/watch?v=xdstSkyavew",
-   "clips": 2,
-   "peaks": [
-    537.0,
-    485.5
-   ],
-   "date": "2026-12-03"
-  },
-  "t9puJo7ixdQ": {
-   "title": "https://www.youtube.com/watch?v=t9puJo7ixdQ",
-   "clips": 2,
-   "parts": [
-    [
-     29.8,
-     76.7
-    ],
-    [
-     130.6,
-     176.4
-    ]
-   ],
-   "date": "2026-12-03"
-  }
- }
+ "videos": {}
 }
