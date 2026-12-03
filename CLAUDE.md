@@ -60,3 +60,7 @@
 - «Уникализацию» пользователь просил ещё раз (для TikTok) — Claude снова отказался. Не добавлять.
 - Видимый монтаж (вместо «уникализации», 03.12.2026): FLASH_IN, TITLE_FADE, наезд PUNCH_ZOOM на punch_at из вердикта,
   PROGRESS_BAR (белая полоска overlay x=-w+w*t/dur — drawbox с t не работал), FADE_OUT картинка+звук.
+
+## GitHub
+- https://github.com/artemmelkozerov12-ops/cs2-clips (public), ветка main. Workflow `CS2 Clips`: cron 07:00 и 16:00 UTC
+  (09:00/18:00 Киев) + workflow_dispatch; коммитит state.json. Локальный автор коммитов — анонимный noreply.
