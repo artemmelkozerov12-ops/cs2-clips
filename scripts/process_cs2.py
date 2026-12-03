@@ -1,17 +1,18 @@
-"""CS2-ролики для TikTok: русские видео про CS2 с YouTube (хайлайты, мувики, обзоры, лайфхаки; только Creative
-Commons) → законченные куски 30–60 с с сутью → вертикальный монтаж с заголовком и баннером → Telegram.
+"""CS2-ролики для TikTok: видео про CS2 с YouTube (хайлайты, мувики, обзоры, лайфхаки) → законченные куски 30–60 с
+с сутью, без английской речи и без стримеров → вертикальный монтаж с заголовком и баннером → Telegram.
 
 Шаги:
-0. search_videos()  — ищет на YouTube русские видео про CS2 (гайды, фишки, раскидки, хайлайты, смешное) ТОЛЬКО
-                      с лицензией Creative Commons (автор сам разрешил перезалив; указываем его в ролике и подписи).
-1. download()       — качает видео и ещё раз проверяет лицензию.
+0. search_videos()  — ищет на YouTube видео про CS2 (хайлайты, мувики, обзоры, лайфхаки) по русским и английским
+                      запросам; стримы, читы, кейсы и другие игры отсеиваются по названию.
+1. download()       — качает видео.
 2. transcribe()     — Whisper (бесплатно, на процессоре) расшифровывает речь с таймингом слов: для субтитров,
                       для Gemini и чтобы резать по границам фраз, а не на полуслове.
 3. scout()          — «разведка»: Gemini смотрит видео кусками по 10 минут (со звуком + расшифровка) и предлагает
                       фрагменты, которые сами по себе законченный ролик.
 4. verdict()        — «человеческий фактор»: каждый фрагмент Gemini смотрит ещё раз как обычный зритель TikTok и
                       честно говорит, понравилось ли, досмотрел бы до конца, понятно ли без контекста — и почему.
-                      Выкладываем только то, что «зашло».
+                      Выкладываем только то, что «зашло». Перед этим speech_language(): если в куске
+                      слышна речь и она не русская (английский) — кусок выбрасывается.
 5. render()         — размытый фон + видео 16:9 по центру + заголовок (+ субтитры, если SUBTITLES) + баннер на стоп-кадре
                       посередине + loudnorm + x264, файл < 50 МБ.
 6. send_video()     — в личку Telegram (TELEGRAM_ADMIN_ID) с заголовком, описанием, хэштегами и ссылкой на автора.
@@ -19,7 +20,7 @@ Commons) → законченные куски 30–60 с с сутью → ве
 Ошибка одного клипа не роняет скрипт.
 
 Запуск:  python scripts/process_cs2.py                 (сам найдёт видео)
-         python scripts/process_cs2.py --url <ссылка>  (своё видео; YouTube — тоже только Creative Commons)
+         python scripts/process_cs2.py --url <ссылка>  (своё видео)
          python scripts/process_cs2.py --file video.mp4 --no-send
 """
 from __future__ import annotations
@@ -53,7 +54,10 @@ BLUR, DARKEN = "20:5", -0.15        # фон: boxblur и затемнение
 TITLE_Y, TITLE_SIZE, TITLE_MIN_SIZE = 260, 76, 48   # заголовок: верхняя безопасная зона
 TITLE_MAX_W, TITLE_MAX_LINES, TITLE_GAP = 960, 3, 18
 SUBTITLES = False                   # субтитры на видео (решение пользователя 03.12.2026: без субтитров)
-CREDIT_ON_VIDEO = False             # «автор: …» на самом видео — нет; автор только в описании поста (CC BY)
+CREDIT_ON_VIDEO = False             # «автор: …» на самом видео — нет
+CREDIT_IN_CAPTION = False           # строка «автор: …» в описании поста — нет (решение пользователя)
+SPEECH_LANGS = {"ru"}               # речь в ролике — только на этих языках; без речи (музыка, игра) — можно
+MAX_FOREIGN_SPEECH = 0.10           # речь на другом языке дольше 10 % ролика — выбрасываем
 SUB_SIZE, SUB_BOTTOM = 62, 1350     # субтитры: размер и нижняя граница (под видео, над баннером)
 BANNER_W, BANNER_BOTTOM_Y = 900, 1420
 BANNER_MODE = "freeze"              # freeze — стоп-кадр посередине ролика, на нём баннер (mp4 — со своим звуком);
@@ -65,11 +69,15 @@ CRF, PRESET, AUDIO_BR, MAX_MB = 23, "fast", 128, 45
 HASHTAGS = "#cs2 #кс2 #counterstrike2 #кс2фишки #cs2tips"
 FALLBACK_TITLE = "ЭТО НУЖНО ЗНАТЬ В CS2"
 MIN_SCORE = 7                       # оценка «зрителя» ниже — не выкладываем
-WHISPER_MODEL = "base"              # base — быстро на процессоре; расшифровка нужна Gemini и для резки по фразам
+WHISPER_MODEL = "base"              # base — быстро на процессоре; расшифровка нужна Gemini, для резки по фразам
+                                    # и чтобы узнать язык речи
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
 
 # ───────── поиск ─────────
 SEARCH_QUERIES = [
+    # английские запросы: хайлайты и мувики часто без речи (музыка + игра) — английскую речь потом отсеем
+    "cs2 highlights", "cs2 frag movie", "cs2 best moments", "cs2 ace", "cs2 clutch", "cs2 funny moments",
+    "cs2 tips and tricks", "cs2 movement tricks",
     # хайлайты и мувики
     "cs2 хайлайты", "кс2 лучшие моменты", "cs2 мувик", "кс2 мувик", "cs2 frag movie", "кс2 эйс", "кс2 клатч",
     "кс2 смешные моменты", "кс2 фейлы", "фейсит кс2 моменты",
@@ -79,7 +87,6 @@ SEARCH_QUERIES = [
     "кс2 лайфхаки", "кс2 фишки", "cs2 гайд", "раскидка гранат cs2", "кс2 мувмент", "кс2 баги", "кс2 настройки",
     "как поднять эло кс2",
 ]
-CC_FILTER = "EgIwAQ%3D%3D"          # фильтр YouTube «Лицензия Creative Commons»
 BAD_WORDS = ["чит", "cheat", "hvh", "хвх", "wallhack", "aimbot", "софт", "standoff", "стандофф", "стендофф",
              "valorant", "валорант", "fortnite", "roblox", "minecraft", "кейс", "case opening", "открыт",
              "казино", "casino", "рулет", "ставк", "bet", "promo", "промокод", "стрим", "stream", "twitch", "kick",
@@ -182,13 +189,13 @@ def ytdlp_opts(**extra) -> dict:
 
 
 def search_videos(state: dict, limit: int = 3) -> list[dict]:
-    """Русские видео про CS2 под Creative Commons, которых ещё не было. Популярные — выше, но с перемешиванием,
-    чтобы каждый запуск приносил разное."""
+    """Видео про CS2, которых ещё не было. Популярные — выше, но с перемешиванием, чтобы каждый запуск
+    приносил разное."""
     import yt_dlp
     found: dict[str, dict] = {}
     with yt_dlp.YoutubeDL(ytdlp_opts(extract_flat=True, playlistend=20)) as y:
         for q in random.sample(SEARCH_QUERIES, k=6):
-            url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(q)}&sp={CC_FILTER}"
+            url = f"https://www.youtube.com/results?search_query={urllib.parse.quote(q)}"
             try:
                 res = y.extract_info(url, download=False)
             except Exception as e:
@@ -199,7 +206,6 @@ def search_videos(state: dict, limit: int = 3) -> list[dict]:
                 low = f"{title} {e.get('channel') or ''}".lower()
                 if (not vid or vid in state["videos"] or vid in found
                         or not VIDEO_MIN <= int(e.get("duration") or 0) <= VIDEO_MAX
-                        or not re.search("[а-яё]", title.lower())          # только русские названия
                         or any(w in low for w in BAD_WORDS)):
                     continue
                 found[vid] = {"id": vid, "url": f"https://www.youtube.com/watch?v={vid}", "title": title,
@@ -210,7 +216,7 @@ def search_videos(state: dict, limit: int = 3) -> list[dict]:
 
 
 def download(url: str) -> tuple[Path, dict]:
-    """Качает в temp/source.mp4. Для YouTube возвращает и сведения о видео (автор, лицензия)."""
+    """Качает в temp/source.mp4. Для YouTube возвращает и сведения о видео (название, автор)."""
     TEMP.mkdir(exist_ok=True)
     out = TEMP / "source.mp4"
     for old in TEMP.glob("source.*"):
@@ -232,11 +238,7 @@ def download(url: str) -> tuple[Path, dict]:
                           outtmpl=str(TEMP / "source.%(ext)s"), merge_output_format="mp4", noplaylist=True,
                           ffmpeg_location=ffmpeg_exe())
         with yt_dlp.YoutubeDL(opts) as y:
-            info = y.extract_info(url, download=False)
-            if "youtube" in (info.get("extractor") or "") and \
-                    "creative commons" not in (info.get("license") or "").lower():
-                raise PermissionError("у видео нет лицензии Creative Commons — не берём (решение: только CC)")
-            y.download([url])
+            info = y.extract_info(url, download=True)
         got = next((p for p in TEMP.glob("source.*") if p.suffix != ".part"), None)
         if not got:
             raise RuntimeError("yt-dlp ничего не скачал")
@@ -253,16 +255,46 @@ def transcribe(source: Path, cache: Path) -> list[dict]:
     """Whisper: [{start, end, text, words: [[start, end, word], …]}]. Кэш — чтобы не расшифровывать дважды."""
     if cache.exists():
         return json.loads(cache.read_text(encoding="utf-8"))
-    from faster_whisper import WhisperModel
     log(f"   расшифровка речи (Whisper {WHISPER_MODEL})…")
     t0 = time.time()
-    model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(str(source), language="ru", word_timestamps=True, vad_filter=True, beam_size=1)
+    segs, info = whisper().transcribe(str(source), word_timestamps=True, vad_filter=True, beam_size=1)
+    log(f"   язык видео: {info.language} ({info.language_probability:.0%})")
     out = [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip(),
             "words": [[round(w.start, 2), round(w.end, 2), w.word.strip()] for w in (s.words or [])]} for s in segs]
     cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     log(f"   фраз: {len(out)}, {time.time() - t0:.0f} с")
     return out
+
+
+_WHISPER = None
+
+
+def whisper():
+    """Модель Whisper загружается один раз за запуск."""
+    global _WHISPER
+    if _WHISPER is None:
+        from faster_whisper import WhisperModel
+        _WHISPER = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
+    return _WHISPER
+
+
+def speech_language(source: Path, st: float, en: float) -> tuple[float, str]:
+    """(доля речи в куске, язык речи). Речь ищет детектор Silero VAD, язык — Whisper по самим кускам речи.
+    Без речи (только игра/музыка) — (0, '')."""
+    import numpy as np
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+    p = run_ffmpeg(["-ss", f"{st:.3f}", "-t", f"{en - st:.3f}", "-i", str(source), "-vn", "-ac", "1", "-ar", "16000",
+                    "-f", "s16le", "-"], "звук куска")
+    audio = np.frombuffer(p.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    if len(audio) < 16000:
+        return 0.0, ""
+    stamps = get_speech_timestamps(audio, vad_options=VadOptions(threshold=0.6, min_speech_duration_ms=300))
+    ratio = sum(x["end"] - x["start"] for x in stamps) / len(audio)
+    if ratio < 0.03:
+        return ratio, ""
+    speech = np.concatenate([audio[x["start"]:x["end"]] for x in stamps])
+    lang, _prob, _all = whisper().detect_language(speech[:16000 * 30])
+    return ratio, lang
 
 
 def transcript_text(segs: list[dict], a: float, b: float, shift: float = 0.0) -> str:
@@ -294,7 +326,9 @@ SCOUT = """Ты — монтажёр вирусных роликов про CS2 
 - мувик/фраг-мувик: самый сочный отрезок — фраги под музыку целиком, с началом и концом связки;
 - хайлайт/клатч/эйс/смешное/баг: есть завязка и развязка, ясно, что произошло;
 - обзор (обновление, карта, скин, операция): одна новость/мысль целиком, с объяснением.
-Не бери: приветствия, «подписывайтесь», рекламу, перечисление без объяснения, середину мысли без начала.
+Не бери: приветствия, «подписывайтесь», рекламу, перечисление без объяснения, середину мысли без начала,
+куски с АНГЛИЙСКОЙ речью, куски, где говорит стример (вебка, чат, донаты, алерты стрима).
+Русская речь ютубера-рассказчика — можно; без речи (игра, музыка) — можно.
 start — с начала фразы, где начинается мысль (никакой долгой раскачки), end — когда мысль договорена.
 Для каждого: start, end (секунды от начала куска), kind, what (одной фразой, о чём), hook (что зацепит в первые
 3 секунды), why_watch (почему досмотрят), score 1–10 (строго, как зритель)."""
@@ -312,6 +346,7 @@ VERDICT = """Представь, что ты обычный человек: ли
 - liked: понравился ли тебе ролик.
 - would_finish: досмотрел бы до конца, а не свайпнул на 3-й секунде.
 - clear: понятно ли без остального видео (нет «как я говорил выше», не обрывается на середине мысли).
+  Если слышна английская речь или это стрим (вебка стримера, чат, донаты, алерты) — clear=false.
 - score: 1–10 честно. 9–10 — переслал бы другу; 7–8 — хорошо, досмотрел; 5–6 — так себе; ≤4 — свайп.
 - trim_start, trim_end: сколько секунд отрезать в начале/конце, если там лишнее (0 — ничего).
 - title: хук-заголовок на русском, 3–7 слов, ЗАГЛАВНЫМИ, живой сленг CS2, про суть ролика, чтобы захотелось
@@ -715,6 +750,14 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         en = min(en, st + hi + 5, dur_all)
         if any(st < x["end"] and x["start"] < en for x in chosen):
             continue
+        try:
+            ratio, lang = speech_language(source, st, en)
+        except Exception as e:
+            log(f"   {tc(st)}: не удалось проверить язык — {e}")
+            ratio, lang = 0.0, ""
+        if lang and lang not in SPEECH_LANGS and ratio > MAX_FOREIGN_SPEECH:
+            log(f"   {tc(st)}: речь на языке «{lang}» ({ratio:.0%} времени) — пропуск")
+            continue
         if not ai.ready():
             chosen.append({"start": st, "end": en, "title": FALLBACK_TITLE, "description": "", "feeling": ""})
             continue
@@ -752,12 +795,13 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             desc = c["description"] or ""
             if "#cs2" not in desc:
                 desc = f"{desc}\n\n{HASHTAGS}".strip()
-            author = f"\n\nавтор: {channel}" if channel else ""   # лицензия CC BY требует указать автора
+            author = f"\n\nавтор: {channel}" if channel and CREDIT_IN_CAPTION else ""
             caption = f"{c['title']}\n\n{desc}{author}"
-            note = f"\n\n💬 ИИ как зритель: {c['feeling']}" if c.get("feeling") else ""
+            note = f"\n\n🔗 исходник: {src['url']}"   # только для тебя, в пост не копировать
+            note += f"\n\n💬 ИИ как зритель: {c['feeling']}" if c.get("feeling") else ""
             (OUTPUT / f"cs2_clip_{n:02d}.txt").write_text(caption + note + "\n", encoding="utf-8")
             if send:
-                send_video(out, caption + note)   # строка «ИИ как зритель» — только для тебя, в пост не копировать
+                send_video(out, caption + note)   # строки «исходник» и «ИИ как зритель» — только для тебя
                 log("   отправлен в Telegram")
             made += 1
             used.append([round(c["start"], 1), round(c["end"], 1)])
