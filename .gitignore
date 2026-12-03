@@ -8,3 +8,4 @@ __pycache__/
 # шрифт качается в workflow (Montserrat Bold); локальная копия для проверки — не в git
 assets/font.ttf
 *.log
+!logs/last.log
