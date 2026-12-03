@@ -1,36 +1,33 @@
-# CLAUDE.md — Game Clips Bot
+# CLAUDE.md — CS2 Highlights
 
 ## Что это
-Отдельный бот (не бот Калатая): ссылка на запись стрима с геймплеем → громкие моменты → вертикальные клипы
-1080×1920 → Telegram (sendVideo на TELEGRAM_ADMIN_ID) с заголовком и хэштегами. Запуск — кнопкой
-Run workflow в GitHub Actions (ссылка вводится в форме). Шпаргалка для пользователя — README.md.
+Отдельный проект (к боту Колотая отношения не имеет): ссылка на видео с геймплеем CS2 → громкие моменты →
+вертикальные клипы 1080×1920 с хуком и баннером → личка Telegram. Пользователь делает CS2-видео
+(баннер — его рекламный, «руб-ап»). Запуск — кнопка Run workflow в GitHub Actions. Шпаргалка — README.md.
 
 ## Пользователь
 - Учится программировать. Всё, что он видит, — по-русски; объяснять каждый шаг; показывать результат кадрами/видео.
+- Не путать с ботом Колотая: никаких его видео, баннеров и настроек здесь (даже для тестов).
 
-## Решения пользователя (03.12.2026)
-- ТЗ: размытый фон (boxblur=20:5 + затемнение), геймплей 16:9 по ширине 1080×608, заголовок drawtext
-  `assets/font.ttf` y=260 с переносом, баннер 900 px на y=1420 (bottom), loudnorm I=-14:TP=-1.5:LRA=11,
-  libx264 fast crf 23 yuv420p, aac 128k, файл < 50 МБ, ошибка одного клипа не роняет скрипт.
-- Баннер — **как у Калатая: стоп-кадр посередине ролика** (`banner.mode: freeze`); режим из ТЗ «поверх всего
-  клипа, mp4 по кругу -stream_loop -1» оставлен как `overlay`.
-- Отдельный бот, получатель — TELEGRAM_ADMIN_ID. Секреты: TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_ID, GEMINI_API_KEY.
-- Начала ТЗ (источник видео, выбор моментов) у пользователя не было — решено: ссылка в форме запуска,
-  моменты — всплески громкости, заголовок/хэштеги/оценка — Gemini (без ключа — из config).
-
-## Файлы
-- `clipper.py` — весь конвейер: resolve (yt-dlp; Kick — запасной путь через og:video) → loudness (RMS по секундам
-  с самого лёгкого качества) → peaks (всплеск = сглаженная громкость − медиана за 60 с) → cut (точный рез,
-  ultrafast) → Brain.judge (Gemini по 360p-превью) → render (один filter_complex) → send_video.
-- `config.yaml` — все настройки и подсказка Gemini. `.github/workflows/clips.yml` — workflow_dispatch (url, count),
-  клипы ещё и артефактом на 3 дня.
-- `assets/font.ttf` (Russo One, OFL), `assets/banner.mp4|png` — кладёт пользователь.
+## ТЗ (03.12.2026) и правки пользователя
+- Структура: `.github/workflows/cs2_pipeline.yml`, `scripts/process_cs2.py`, `assets/`, `requirements.txt`, README.
+- Inputs: video_url, clips_count (5), clip_duration (15, 10–22), banner_position (bottom/top).
+- Скачивание: yt-dlp / gdown (Drive) / requests (прямой mp4) → temp/source.mp4.
+- Хайлайты: RMS с шагом 0,5 с (numpy/scipy), всплеск над медианой 60 с; клип = пик −3,5 с … +остаток;
+  между клипами ≥ 20 с.
+- Заголовок/описание: Claude API. В ТЗ стояли устаревшие claude-3-5-*; взят `claude-haiku-5-5` (ТЗ: haiku для
+  скорости), effort low, structured outputs (JSON-схема), Claude видит 3 кадра клипа.
+- Монтаж: размытый фон boxblur 20:5 + затемнение, геймплей 1080×608, drawtext y=260 с переносом, баннер 900 px,
+  bottom y=1420, loudnorm I=-14:TP=-1.5:LRA=11, libx264 fast crf 23 yuv420p, aac 128k, < 50 МБ, 60 fps.
+- **Правки пользователя:** баннер — стоп-кадр посередине ролика (`BANNER_MODE = "freeze"`; режим ТЗ «поверх
+  всего клипа, mp4 по кругу» = `overlay`); получатель — `TELEGRAM_ADMIN_ID` (в ТЗ был TELEGRAM_CHAT_ID).
+- Шрифт Montserrat Bold качается в workflow в assets/font.ttf (в git не лежит), запасной — DejaVu Sans Bold.
 
 ## Запуск
-- Локально: `.venv\Scripts\python clipper.py --file <видео> --count 1 --no-send` → `out/`.
-- Python 3.10 локально (yt-dlp предупреждает об устаревании — в Actions 3.12), ffmpeg из imageio-ffmpeg.
+- Локально: `.venv\Scripts\python scripts\process_cs2.py --file <видео> --count 3 --no-send` → `output/`.
+  Локально для проверки assets/font.ttf — копия Russo One (в .gitignore). ffmpeg — из imageio-ffmpeg.
 
 ## Правила
-- Секреты только из env/Secrets, не печатать (`redact`). ffmpeg запускается из корня проекта, пути в фильтрах
-  относительные (кириллица и «C:» в drawtext ломают разбор). Текст заголовка — через textfile.
-- `work/`, `out/`, `.env`, `.venv` — не в git.
+- Секреты только из env/Secrets, не печатать (`redact`). ffmpeg запускается из корня, пути в фильтрах
+  относительные; текст заголовка — через textfile.
+- `temp/`, `output/`, `.env`, `.venv`, `assets/font.ttf` — не в git.

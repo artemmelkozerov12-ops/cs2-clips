@@ -1,0 +1,86 @@
+name: CS2 Highlights
+
+# Запуск: вкладка Actions → «CS2 Highlights» → Run workflow → вставить ссылку → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "Ссылка на видео с геймплеем CS2 (YouTube, Google Drive или прямая ссылка на .mp4)"
+        required: true
+        type: string
+      clips_count:
+        description: "Сколько лучших хайлайтов нарезать"
+        required: false
+        type: string
+        default: "5"
+      clip_duration:
+        description: "Длина каждого клипа в секундах (10–22)"
+        required: false
+        type: string
+        default: "15"
+      banner_position:
+        description: "Где баннер"
+        required: false
+        type: choice
+        options: ["bottom", "top"]
+        default: "bottom"
+
+concurrency:
+  group: cs2-pipeline
+  cancel-in-progress: false
+
+jobs:
+  highlights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Кэш библиотек Python
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: pip-${{ runner.os }}-
+
+      - name: Библиотеки Python
+        run: pip install -r requirements.txt
+
+      - name: ffmpeg и шрифты с кириллицей
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          ffmpeg -version | head -1
+
+      - name: Шрифт заголовка Montserrat Bold → assets/font.ttf
+        run: |
+          if [ ! -f assets/font.ttf ]; then
+            curl -fsSL -o assets/font.ttf \
+              https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Bold.ttf \
+              || echo "Montserrat не скачался — будет DejaVu Sans Bold"
+          fi
+
+      - name: Нарезка и отправка в Telegram
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          # параметры идут через переменные окружения, а не прямо в команду — так ссылка не сломает скрипт
+          VIDEO_URL: ${{ inputs.video_url }}
+          CLIPS_COUNT: ${{ inputs.clips_count }}
+          CLIP_DURATION: ${{ inputs.clip_duration }}
+          BANNER_POSITION: ${{ inputs.banner_position }}
+        run: python -u scripts/process_cs2.py
+
+      - name: Сохранить клипы (Artifacts внизу страницы запуска, 3 дня)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs2-clips
+          path: output/
+          retention-days: 3
+          if-no-files-found: ignore

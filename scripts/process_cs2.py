@@ -1,0 +1,535 @@
+"""CS2-хайлайты: видео с геймплеем → вертикальные клипы 1080×1920 с хуком и баннером → Telegram.
+
+Шаги:
+1. download()      — качаем исходник в temp/source.mp4: YouTube/соцсети — yt-dlp, Google Drive — gdown,
+                     прямая ссылка на .mp4 — requests.
+2. find_peaks()    — вынимаем звук (ffmpeg → numpy), считаем RMS-громкость с шагом 0,5 с и ищем всплески:
+                     выстрелы, взрывы, клатчи, крики в войсе. Нейросетей нет — быстро даже на CPU.
+3. ask_claude()    — Claude смотрит 3 кадра клипа и пишет хук-заголовок капсом + описание с хэштегами.
+4. render()        — монтаж: размытый фон + геймплей 16:9 по центру + заголовок сверху + баннер на
+                     стоп-кадре посередине ролика + loudnorm + libx264, файл гарантированно < 50 МБ.
+5. send_video()    — отправка в личку Telegram (sendVideo на TELEGRAM_ADMIN_ID).
+Ошибка одного клипа (монтаж или отправка) не роняет скрипт — он сообщает о ней и идёт дальше.
+
+Запуск локально:
+    python scripts/process_cs2.py --url <ссылка> [--count 5] [--duration 15] [--banner-position bottom]
+    python scripts/process_cs2.py --file match.mp4 --no-send       (только смонтировать в output/)
+В GitHub Actions всё то же самое приходит через переменные окружения (см. .github/workflows/cs2_pipeline.yml).
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import requests
+from scipy.ndimage import median_filter, uniform_filter1d
+
+ROOT = Path(__file__).resolve().parent.parent     # корень репозитория
+TEMP = ROOT / "temp"                              # исходник и служебные файлы (не в git)
+OUTPUT = ROOT / "output"                          # готовые клипы (не в git; в Actions — артефакт на 3 дня)
+ASSETS = ROOT / "assets"
+
+# ───────── настройки (основные приходят из кнопки запуска, остальные — здесь) ─────────
+W, H, FPS = 1080, 1920, 60          # вертикаль 9:16; 60 к/с — стрельба в CS2 плавная
+FG_W, FG_H = 1080, 608              # геймплей 16:9 по ширине экрана: видно всё — прицел, киллфид, радар
+BLUR = "20:5"                       # boxblur фона
+DARKEN = -0.15                      # затемнение фона (eq brightness)
+PRE_PEAK = 3.5                      # хук: клип начинается за 3,5 с до пика — зритель сразу в экшене
+MIN_GAP = 20                        # между клипами минимум 20 с (клипы не пересекаются)
+SKIP_EDGES = 10                     # первые/последние 10 с видео не берём (заставка, титры)
+TITLE_Y, TITLE_SIZE, TITLE_MIN_SIZE = 260, 76, 48   # заголовок: верхняя безопасная зона
+TITLE_MAX_W, TITLE_MAX_LINES, TITLE_GAP = 960, 3, 18
+BANNER_W, BANNER_BOTTOM_Y = 900, 1420               # баннер: ширина и место внизу (над кнопками TikTok/Shorts)
+BANNER_MODE = "freeze"              # freeze — стоп-кадр посередине ролика, на нём баннер (mp4 — со своим звуком);
+                                    # overlay — баннер поверх всего клипа, mp4 зацикливается (-stream_loop -1)
+BANNER_PNG_SECONDS = 3.0            # сколько длится стоп-кадр с картинкой banner.png
+BANNER_CHROMA = ""                  # убрать зелёный фон у banner.mp4: "0x00FF00:0.30:0.10"; пусто — не убирать
+LOUDNORM = "I=-14:TP=-1.5:LRA=11"
+CRF, PRESET, AUDIO_BR = 23, "fast", 128   # libx264 / aac 128k
+MAX_MB = 45                         # потолок битрейта считаем под 45 МБ (лимит Telegram Bot API — 50 МБ)
+CLAUDE_MODEL = "claude-haiku-5-5"   # быстрая и дешёвая модель для заголовков (ТЗ: «haiku для скорости»)
+HASHTAGS = "#cs2 #кс2 #cs2clips #counterstrike2 #cs2highlights"
+FALLBACK_TITLE = "СМОТРИ ДО КОНЦА"  # если Claude недоступен
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
+
+
+# ───────────────────────────── общее ─────────────────────────────
+
+def log(msg: str) -> None:
+    print(time.strftime("%H:%M:%S"), redact(str(msg)), flush=True)
+
+
+def redact(text: str) -> str:
+    """Вырезает секреты из текста (адрес Telegram с токеном может попасть в текст ошибки)."""
+    for name in ("TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY"):
+        v = os.getenv(name)
+        if v and len(v) > 6:
+            text = text.replace(v, f"<{name}>")
+    return text
+
+
+def load_dotenv(path: Path) -> None:
+    """Локально секреты — в .env (в Actions — в Secrets). Края обрезаем: перенос строки в токене ломает адрес."""
+    if path.exists():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_ADMIN_ID", "ANTHROPIC_API_KEY"):
+        if os.getenv(k):
+            os.environ[k] = os.environ[k].strip()
+
+
+def ffmpeg_exe() -> str:
+    """Системный ffmpeg (в Actions ставится через apt); локально на Windows — из пакета imageio-ffmpeg, если есть."""
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        sys.exit("Не найден ffmpeg: установи его (https://ffmpeg.org) или pip install imageio-ffmpeg")
+
+
+def run_ffmpeg(args: list[str], what: str) -> subprocess.CompletedProcess:
+    """ffmpeg из корня репозитория (пути в фильтрах — относительные, без «C:» и кириллицы)."""
+    p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-y", *args], cwd=ROOT, capture_output=True)
+    if p.returncode != 0:
+        err = p.stderr.decode("utf-8", "replace").strip()[-1200:]
+        raise RuntimeError(f"ffmpeg ({what}) упал: {err}")
+    return p
+
+
+@dataclass
+class Probe:
+    duration: float
+    has_audio: bool
+    width: int = 0
+    height: int = 0
+
+
+def probe(path: Path) -> Probe:
+    """Длина, наличие звука и размер кадра — из вывода `ffmpeg -i` (ffprobe есть не везде)."""
+    p = subprocess.run([ffmpeg_exe(), "-hide_banner", "-i", str(path)], capture_output=True)
+    s = p.stderr.decode("utf-8", "replace")
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", s)
+    dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0.0
+    wh = re.search(r"Video:.*?, (\d{2,5})x(\d{2,5})", s)
+    return Probe(dur, "Audio:" in s, int(wh.group(1)) if wh else 0, int(wh.group(2)) if wh else 0)
+
+
+def tc(t: float) -> str:
+    return f"{int(t) // 60}:{int(t) % 60:02d}"
+
+
+# ───────────────────────────── 1. скачивание ─────────────────────────────
+
+def download(url: str) -> Path:
+    """Качает исходник в temp/source.mp4 и возвращает путь."""
+    TEMP.mkdir(exist_ok=True)
+    out = TEMP / "source.mp4"
+    out.unlink(missing_ok=True)
+    if "drive.google.com" in url or "docs.google.com" in url:
+        import gdown
+        log("Google Drive → gdown")
+        if not gdown.download(url, str(out), quiet=True, fuzzy=True):
+            raise RuntimeError("gdown не скачал файл — проверь, что доступ «всем, у кого есть ссылка»")
+    elif re.search(r"\.(mp4|mov|mkv|webm)(\?|$)", url, re.I):
+        log("Прямая ссылка → requests")
+        with requests.get(url, stream=True, timeout=60, headers={"User-Agent": UA}) as r:
+            r.raise_for_status()
+            with open(out, "wb") as f:
+                for chunk in r.iter_content(1024 * 1024):
+                    f.write(chunk)
+    else:
+        import yt_dlp
+        log("YouTube / Twitch / Kick / соцсети → yt-dlp")
+        opts = {"format": "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b",
+                "outtmpl": str(TEMP / "source.%(ext)s"), "merge_output_format": "mp4",
+                "noplaylist": True, "quiet": True, "no_warnings": True}
+        with yt_dlp.YoutubeDL(opts) as y:
+            y.download([url])
+        got = next((p for p in TEMP.glob("source.*") if p.suffix != ".part"), None)
+        if not got:
+            raise RuntimeError("yt-dlp ничего не скачал")
+        if got != out:
+            got.replace(out)
+    if not out.exists() or out.stat().st_size < 100_000:
+        raise RuntimeError("скачанный файл пустой или слишком маленький — это точно ссылка на видео?")
+    return out
+
+
+# ───────────────────────────── 2. поиск хайлайтов ─────────────────────────────
+
+def find_peaks(source: Path, count: int, clip_len: float) -> list[tuple[float, float]]:
+    """Звук → моно 8 кГц → RMS каждые 0,5 с (в дБ) → «всплеск» = громкость минус обычный фон вокруг (медиана
+    за 60 с). Так в перестрелке выделяются самые жаркие секунды, а не весь раунд подряд.
+    Возвращает [(секунда пика, сила всплеска в дБ)] — по порядку в видео."""
+    sr, step = 8000, 0.5
+    p = run_ffmpeg(["-i", str(source), "-vn", "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], "звук")
+    audio = np.frombuffer(p.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    win = int(sr * step)
+    n = len(audio) // win
+    if n < 10:
+        raise RuntimeError("в видео нет звука или оно слишком короткое")
+    rms = np.sqrt(np.mean(audio[:n * win].reshape(n, win) ** 2, axis=1))
+    db = 20 * np.log10(rms + 1e-6)
+    smooth = uniform_filter1d(db, size=3)                   # сглаживаем за 1,5 с
+    background = median_filter(db, size=int(60 / step))     # обычная громкость вокруг
+    score = smooth - background + 0.25 * (smooth - np.median(db))   # всплеск + немного абсолютной громкости
+
+    duration = n * step
+    lo = SKIP_EDGES + PRE_PEAK
+    hi = duration - SKIP_EDGES - (clip_len - PRE_PEAK)
+    picked: list[tuple[float, float]] = []
+    for i in np.argsort(score)[::-1]:                       # от самого сильного всплеска
+        t = float(i * step)
+        if not lo <= t <= hi:
+            continue
+        # клипы [t-3.5; t-3.5+длина] не пересекаются и стоят не ближе 20 с друг к другу
+        if all(abs(t - q) >= clip_len + MIN_GAP for q, _ in picked):
+            picked.append((t, round(float(score[i]), 1)))
+        if len(picked) >= count:
+            break
+    return sorted(picked)
+
+
+# ───────────────────────────── 3. Claude: заголовок и описание ─────────────────────────────
+
+SYSTEM = """Ты — монтажёр вирусных CS2-клипов для TikTok, YouTube Shorts и Reels. Тебе показывают 3 кадра
+из 10–22-секундного хайлайта (начало, пик, конец) и громкость пика. Придумай:
+- title: хук-заголовок на русском, 3–5 слов, ЗАГЛАВНЫМИ буквами, живой геймерский сленг CS2.
+  Примеры: «КАК ОН ЭТО ВЫТАЩИЛ?!», «1 В 5 НА ПОСЛЕДНЕЙ СЕКУНДЕ», «КОГДА ТИММЕЙТ ЗАТУПИЛ».
+  Без эмодзи и кавычек. Не выдумывай того, чего не видно на кадрах (если не уверен — общий интригующий хук).
+- description: 1–2 коротких живых предложения для поста + в конце хэштеги:
+  #cs2 #кс2 #cs2clips #counterstrike2 #cs2highlights и 1–3 по ситуации (#clutch #ace #awp и т.п.)."""
+
+SCHEMA = {"type": "object", "additionalProperties": False, "required": ["title", "description"],
+          "properties": {"title": {"type": "string"}, "description": {"type": "string"}}}
+
+
+def frames(source: Path, times: list[float], tag: str) -> list[Path]:
+    """Кадры 640 px шириной в JPEG — Claude смотрит на них, чтобы заголовок был про то, что на экране."""
+    out = []
+    for k, t in enumerate(times):
+        f = TEMP / f"{tag}_f{k}.jpg"
+        run_ffmpeg(["-ss", f"{t:.2f}", "-i", str(source), "-frames:v", "1", "-vf", "scale=640:-2",
+                    "-q:v", "4", str(f)], "кадр")
+        out.append(f)
+    return out
+
+
+def ask_claude(client, images: list[Path], power: float) -> dict | None:
+    """Один запрос к Claude на клип. Ответ — строго JSON по схеме (structured outputs). None — если не вышло."""
+    import anthropic
+    content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                            "data": base64.standard_b64encode(p.read_bytes()).decode()}}
+               for p in images]
+    content.append({"type": "text", "text": f"Всплеск громкости на пике: +{power} дБ. Придумай заголовок и описание."})
+    try:
+        r = client.messages.create(
+            model=CLAUDE_MODEL, max_tokens=4000, system=SYSTEM,
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+            messages=[{"role": "user", "content": content}])
+    except anthropic.AuthenticationError:
+        log("   Claude: неверный ANTHROPIC_API_KEY")
+        return None
+    except anthropic.RateLimitError:
+        log("   Claude: лимит запросов — заголовок по умолчанию")
+        return None
+    except anthropic.APIStatusError as e:
+        log(f"   Claude: ошибка API {e.status_code}")
+        return None
+    except anthropic.APIConnectionError:
+        log("   Claude: нет связи")
+        return None
+    if r.stop_reason != "end_turn":                 # отказ или обрыв — ответ неполный
+        log(f"   Claude: ответ не дописан ({r.stop_reason})")
+        return None
+    text = next((b.text for b in r.content if b.type == "text"), "")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        log("   Claude: кривой JSON")
+        return None
+
+
+# ───────────────────────────── 4. монтаж ─────────────────────────────
+
+ALLOWED = re.compile(r"[^0-9A-Za-zА-Яа-яЁё .,!?:;\"'«»()\-–—%+#&/]")
+
+
+def font_path() -> str:
+    """Шрифт заголовка: assets/font.ttf (Montserrat Bold качается в workflow); запасной — DejaVu Sans Bold."""
+    if (ASSETS / "font.ttf").exists():
+        return "assets/font.ttf"
+    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+              "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"):
+        if Path(f).exists():
+            return f
+    raise RuntimeError("нет шрифта с кириллицей: положи assets/font.ttf")
+
+
+def wrap_title(text: str, font: str) -> tuple[list[str], int]:
+    """Перенос по словам: каждая строка уже TITLE_MAX_W px (меряем настоящим шрифтом через Pillow).
+    Не влезает в 3 строки — уменьшаем шрифт; совсем не влезает — обрезаем с «…»."""
+    from PIL import ImageFont
+    text = re.sub(r"\s+", " ", ALLOWED.sub("", text)).strip().upper()
+    if not text:
+        return [], TITLE_SIZE
+    size = TITLE_SIZE
+    while True:
+        f = ImageFont.truetype(str(ROOT / font) if not font.startswith("/") else font, size)
+        lines: list[str] = []
+        for word in text.split(" "):
+            if lines and f.getlength(f"{lines[-1]} {word}") <= TITLE_MAX_W:
+                lines[-1] += f" {word}"
+            else:
+                while f.getlength(word) > TITLE_MAX_W and len(word) > 1:
+                    word = word[:-1]
+                lines.append(word)
+        if len(lines) <= TITLE_MAX_LINES or size <= TITLE_MIN_SIZE:
+            break
+        size -= 4
+    if len(lines) > TITLE_MAX_LINES:
+        lines = lines[:TITLE_MAX_LINES]
+        while lines[-1] and f.getlength(lines[-1] + "…") > TITLE_MAX_W:
+            lines[-1] = lines[-1][:-1]
+        lines[-1] = lines[-1].rstrip() + "…"
+    return lines, size
+
+
+def find_banner() -> Path | None:
+    for name in ("banner.mp4", "banner.png"):
+        if (ASSETS / name).exists():
+            return ASSETS / name
+    return None
+
+
+def render(source: Path, start: float, dur: float, title: str, out: Path, banner_position: str,
+           crf: int = CRF) -> Path:
+    """Монтаж одного клипа одной командой ffmpeg. Схема filter_complex:
+    кусок → [фон: растянуть на 1080×1920 + кроп + boxblur + затемнение] + [геймплей 1080×608 по центру]
+    → заголовок (drawtext по строкам) → баннер (стоп-кадр посередине или поверх всего) → loudnorm → x264/aac."""
+    src = probe(source)
+    font = font_path()
+    inputs = ["-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(source)]
+    fc = [f"[0:v]fps={FPS},split=2[s1][s2]",
+          f"[s1]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur={BLUR},"
+          f"eq=brightness={DARKEN}[bg]",
+          f"[s2]scale={FG_W}:{FG_H}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1[fg]",
+          "[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]"]
+
+    # заголовок: каждая строка — свой drawtext по центру; текст из файла — не надо экранировать «?!:»
+    lines, size = wrap_title(title, font)
+    line_h = size + TITLE_GAP + 24
+    draws = []
+    for i, line in enumerate(lines):
+        tf = TEMP / f"{out.stem}_t{i}.txt"
+        tf.write_text(line, encoding="utf-8")
+        draws.append(f"drawtext=fontfile={font}:textfile={tf.relative_to(ROOT).as_posix()}:fontsize={size}:"
+                     f"fontcolor=white:borderw=6:bordercolor=black:box=1:boxcolor=black@0.45:boxborderw=12:"
+                     f"x=(w-text_w)/2:y={TITLE_Y + i * line_h}")
+    fc.append("[base]" + (",".join(draws) if draws else "null") + "[titled]")
+    title_bottom = TITLE_Y + len(lines) * line_h
+
+    fc.append("[0:a]aformat=sample_rates=48000:channel_layouts=stereo[a0]" if src.has_audio
+              else f"anullsrc=r=48000:cl=stereo,atrim=0:{dur:.3f}[a0]")
+
+    banner = find_banner()
+    total = dur
+    if banner:
+        b = probe(banner)
+        bh = int(BANNER_W * b.height / b.width) if b.width else 300
+        fg_top = (H - FG_H) // 2
+        if banner_position == "top":    # над геймплеем, но не на заголовке
+            y = str(max(title_bottom + 10, fg_top - 16 - bh))
+        else:                           # bottom: y=1420, высокий баннер прижимаем к низу экрана
+            y = str(min(BANNER_BOTTOM_Y, H - bh))
+        scale = f"scale={BANNER_W}:-2" + (f",chromakey={BANNER_CHROMA}" if BANNER_CHROMA else "") + ",format=rgba"
+        is_png = banner.suffix == ".png"
+        if BANNER_MODE == "freeze":
+            bd = BANNER_PNG_SECONDS if is_png else b.duration
+            mid = round(min((dur + bd) / 2, dur - 1.0), 3)   # середина ИТОГОВОГО ролика (клип + баннер)
+            total = dur + bd
+            inputs += (["-loop", "1", "-framerate", str(FPS), "-t", f"{bd:.3f}", "-i", str(banner)] if is_png
+                       else ["-i", str(banner)])
+            fc += ["[titled]split=2[v1][v2]",
+                   f"[v1]trim=0:{mid},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={bd:.3f}[va]",
+                   f"[v2]trim=start={mid},setpts=PTS-STARTPTS[vb]",
+                   f"[1:v]fps={FPS},{scale},setpts=PTS-STARTPTS+{mid}/TB[bn]",
+                   f"[va][bn]overlay=x=(W-w)/2:y={y}:enable='between(t,{mid},{mid + bd:.3f})':eof_action=pass[vab]",
+                   "[vab][vb]concat=n=2:v=1:a=0,format=yuv420p[vout]",
+                   "[a0]asplit=2[x1][x2]",
+                   f"[x1]atrim=0:{mid},asetpts=PTS-STARTPTS[aa]",
+                   f"[x2]atrim=start={mid},asetpts=PTS-STARTPTS[ab]",
+                   (f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=0:{bd:.3f},"
+                    f"asetpts=PTS-STARTPTS[ba]") if (not is_png and b.has_audio)
+                   else f"anullsrc=r=48000:cl=stereo,atrim=0:{bd:.3f}[ba]",
+                   "[aa][ba][ab]concat=n=3:v=0:a=1[am]"]
+        else:  # overlay: баннер весь клип, mp4 крутится по кругу на длину клипа
+            inputs += (["-loop", "1", "-framerate", str(FPS), "-i", str(banner)] if is_png
+                       else ["-stream_loop", "-1", "-i", str(banner)])
+            fc += [f"[1:v]fps={FPS},{scale}[bn]",
+                   f"[titled][bn]overlay=x=(W-w)/2:y={y}:shortest=1,format=yuv420p[vout]", "[a0]anull[am]"]
+    else:
+        fc += ["[titled]format=yuv420p[vout]", "[a0]anull[am]"]
+    fc.append(f"[am]loudnorm={LOUDNORM},aresample=48000[aout]")
+
+    vk = max(1000, int(MAX_MB * 8 * 1024 / total - AUDIO_BR - 40))   # потолок битрейта под лимит Telegram
+    run_ffmpeg([*inputs, "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]",
+                "-c:v", "libx264", "-preset", PRESET, "-crf", str(crf), "-pix_fmt", "yuv420p",
+                "-maxrate", f"{vk}k", "-bufsize", f"{vk * 2}k", "-r", str(FPS),
+                "-c:a", "aac", "-b:a", f"{AUDIO_BR}k", "-t", f"{total:.3f}",
+                "-movflags", "+faststart", "-map_metadata", "-1", str(out)], "монтаж")
+    mb = out.stat().st_size / 1024 / 1024
+    if mb > 49 and crf < 35:                         # подстраховка: всё равно больше 50 МБ — жмём сильнее
+        log(f"   {mb:.1f} МБ — больше лимита Telegram, пережимаю")
+        return render(source, start, dur, title, out, banner_position, crf + 5)
+    log(f"   готово: {out.name} — {probe(out).duration:.1f} с, {mb:.1f} МБ"
+        + (f", баннер {banner.name}" if banner else ", без баннера"))
+    return out
+
+
+# ───────────────────────────── 5. Telegram ─────────────────────────────
+
+def tg(method: str, data: dict, video: Path | None = None) -> dict:
+    """Запрос к Telegram Bot API, 3 попытки; на 429 ждём столько, сколько просит Telegram."""
+    url = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}"
+    last = ""
+    for attempt in range(3):
+        try:
+            if video:
+                with open(video, "rb") as f:
+                    r = requests.post(url, data=data, files={"video": (video.name, f, "video/mp4")}, timeout=600)
+            else:
+                r = requests.post(url, data=data, timeout=60)
+            j = r.json()
+            if j.get("ok"):
+                return j
+            last = j.get("description", r.text[:200])
+            wait = (j.get("parameters") or {}).get("retry_after")
+            if r.status_code == 429 and wait:
+                time.sleep(float(wait) + 1)
+                continue
+            if r.status_code < 500:
+                break
+        except (requests.RequestException, ValueError) as e:
+            last = f"{type(e).__name__}: {e}"
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError(redact(f"Telegram {method}: {last}"))
+
+
+def send_video(path: Path, caption: str) -> None:
+    p = probe(path)
+    tg("sendVideo", {"chat_id": os.environ["TELEGRAM_ADMIN_ID"], "caption": caption[:1024],
+                     "supports_streaming": "true", "width": p.width or W, "height": p.height or H,
+                     "duration": int(round(p.duration))}, video=path)
+
+
+def notify(text: str) -> None:
+    """Служебное сообщение в личку; если и оно не ушло — только в журнал."""
+    try:
+        tg("sendMessage", {"chat_id": os.environ["TELEGRAM_ADMIN_ID"], "text": text[:4000]})
+    except Exception as e:
+        log(f"не отправилось сообщение: {e}")
+
+
+# ───────────────────────────── главный сценарий ─────────────────────────────
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="CS2-хайлайты из видео → вертикальные клипы → Telegram")
+    ap.add_argument("--url", default=os.getenv("VIDEO_URL", ""), help="ссылка: YouTube, Google Drive, прямой .mp4")
+    ap.add_argument("--file", help="локальный файл вместо ссылки (для проверки)")
+    ap.add_argument("--count", type=int, default=int(os.getenv("CLIPS_COUNT") or 5))
+    ap.add_argument("--duration", type=float, default=float(os.getenv("CLIP_DURATION") or 15))
+    ap.add_argument("--banner-position", choices=["bottom", "top"], default=os.getenv("BANNER_POSITION") or "bottom")
+    ap.add_argument("--no-send", action="store_true", help="только смонтировать в output/, не слать в Telegram")
+    a = ap.parse_args()
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")   # русский журнал без «кракозябр» в консоли Windows
+    except (AttributeError, ValueError):
+        pass
+
+    load_dotenv(ROOT / ".env")
+    clip_len = min(22.0, max(10.0, a.duration))     # ТЗ: 10–22 с
+    count = max(1, min(20, a.count))
+    send = not a.no_send
+    if send and not (os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_ADMIN_ID")):
+        log("Нет TELEGRAM_BOT_TOKEN / TELEGRAM_ADMIN_ID — клипы будут только в output/")
+        send = False
+    if not (a.file or a.url):
+        log("Нет ссылки: --url <ссылка> (в Actions — поле video_url)")
+        return 2
+    TEMP.mkdir(exist_ok=True)
+    OUTPUT.mkdir(exist_ok=True)
+
+    # 1–2. скачать и найти хайлайты; без исходника продолжать нечего — сообщаем и выходим
+    try:
+        source = Path(a.file).resolve() if a.file else download(a.url)
+        log(f"Исходник: {source.name}, {probe(source).duration / 60:.1f} мин")
+        peaks = find_peaks(source, count, clip_len)
+    except Exception as e:
+        log(f"ОШИБКА: {e}")
+        if send:
+            notify(f"❌ Не получилось обработать видео:\n{a.url or a.file}\n{redact(str(e))[:500]}")
+        return 1
+    if not peaks:
+        log("Хайлайтов не нашлось (видео слишком короткое?)")
+        if send:
+            notify(f"🤷 В видео не нашлось хайлайтов:\n{a.url}")
+        return 0
+    log("Хайлайты: " +", ".join(f"{tc(t)} (+{p} дБ)" for t, p in peaks))
+
+    client = None
+    if os.getenv("ANTHROPIC_API_KEY"):
+        import anthropic
+        client = anthropic.Anthropic()
+    else:
+        log(f"Нет ANTHROPIC_API_KEY — заголовок «{FALLBACK_TITLE}» и стандартные хэштеги")
+
+    # 3–5. по каждому хайлайту: заголовок → монтаж → отправка; ошибка одного не останавливает остальные
+    sent, failed = 0, []
+    for n, (peak, power) in enumerate(peaks, 1):
+        start = max(0.0, peak - PRE_PEAK)
+        try:
+            log(f"Клип {n}/{len(peaks)}: пик {tc(peak)}, клип {tc(start)}–{tc(start + clip_len)}")
+            text = None
+            if client:
+                imgs = frames(source, [start + 0.5, peak, start + clip_len - 1.0], f"c{n}")
+                text = ask_claude(client, imgs, power)
+            title = (text or {}).get("title") or FALLBACK_TITLE
+            desc = (text or {}).get("description") or ""
+            if "#cs2" not in desc:
+                desc = f"{desc}\n\n{HASHTAGS}".strip()
+            log(f"   заголовок: «{title}»")
+            out = render(source, start, clip_len, title, OUTPUT / f"cs2_clip_{n:02d}.mp4", a.banner_position)
+            (OUTPUT / f"cs2_clip_{n:02d}.txt").write_text(f"{title}\n\n{desc}\n", encoding="utf-8")
+            if send:
+                send_video(out, f"{title}\n\n{desc}")
+                log("   отправлен в Telegram")
+            sent += 1
+        except Exception as e:
+            failed.append(f"клип {n} ({tc(peak)}): {redact(str(e))[:300]}")
+            log(f"   ОШИБКА клипа {n}: {e}\n{traceback.format_exc(limit=2)}")
+    log(f"Итог: готово {sent} из {len(peaks)}" + (f", ошибок: {len(failed)}" if failed else ""))
+    if send and failed:
+        notify(f"⚠️ Готово {sent} из {len(peaks)}. Не получилось:\n" + "\n".join(failed)
+               + "\nВсе готовые клипы есть в Artifacts запуска (3 дня).")
+    return 0 if sent else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
