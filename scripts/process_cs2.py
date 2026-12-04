@@ -98,6 +98,7 @@ BAD_WORDS = ["чит", "cheat", "hvh", "хвх", "wallhack", "aimbot", "софт
              "valorant", "валорант", "fortnite", "roblox", "minecraft", "кейс", "case opening", "открыт",
              "казино", "casino", "рулет", "ставк", "промокод", "стрим", "stream", "twitch", "kick",
              "реакц", "reaction"]
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")   # китайский, японский, корейский
 VIDEO_MIN, VIDEO_MAX = 60, 25 * 60   # 1–25 минут: длиннее — долго качать и расшифровывать на сервере GitHub
 TIME_BUDGET = 130 * 60              # через столько секунд работы новые видео не начинаем (лимит запуска — 180 мин)
 YT_BLOCK_HINT = ("YouTube не пускает сервер GitHub («подтвердите, что вы не бот»). Добавь секрет YT_COOKIES — "
@@ -245,6 +246,8 @@ def search_videos(state: dict, limit: int = 3) -> list[dict]:
                 vid, title = e.get("id"), e.get("title") or ""
                 low = f"{title} {e.get('channel') or ''}".lower()
                 if (not vid or vid in state["videos"] or vid in found
+                        or CJK.search(title)                                   # иероглифы в названии
+
                         or not VIDEO_MIN <= int(e.get("duration") or 0) <= VIDEO_MAX
                         or any(w in low for w in BAD_WORDS)):
                     continue
@@ -301,10 +304,11 @@ def download(url: str) -> tuple[Path, dict]:
 
 # ───────────────────────────── 2. расшифровка ─────────────────────────────
 
-def transcribe(source: Path, cache: Path) -> list[dict]:
-    """Whisper: [{start, end, text, words: [[start, end, word], …]}]. Кэш — чтобы не расшифровывать дважды."""
+def transcribe(source: Path, cache: Path) -> tuple[list[dict], str, float]:
+    """Whisper → (фразы [{start, end, text, words}], язык видео, уверенность). Кэш — чтобы не расшифровывать дважды."""
     if cache.exists():
-        return json.loads(cache.read_text(encoding="utf-8"))
+        d = json.loads(cache.read_text(encoding="utf-8"))
+        return (d, "", 0.0) if isinstance(d, list) else (d["segs"], d.get("lang", ""), d.get("prob", 0.0))
     log(f"   расшифровка речи (Whisper {WHISPER_MODEL})…")
     t0 = time.time()
     # звук достаёт ffmpeg (16 кГц, моно) и отдаёт Whisper готовым массивом: так не зависим от библиотеки PyAV,
@@ -316,9 +320,10 @@ def transcribe(source: Path, cache: Path) -> list[dict]:
     log(f"   язык видео: {info.language} ({info.language_probability:.0%})")
     out = [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip(),
             "words": [[round(w.start, 2), round(w.end, 2), w.word.strip()] for w in (s.words or [])]} for s in segs]
-    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    cache.write_text(json.dumps({"segs": out, "lang": info.language, "prob": float(info.language_probability)},
+                                ensure_ascii=False), encoding="utf-8")
     log(f"   фраз: {len(out)}, {time.time() - t0:.0f} с")
-    return out
+    return out, info.language, float(info.language_probability)
 
 
 _WHISPER = None
@@ -371,8 +376,8 @@ def snap(segs: list[dict], start: float, end: float) -> tuple[float, float]:
 
 # ───────────────────────────── 3–4. ИИ: разведка и «человеческий» вердикт ─────────────────────────────
 
-GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.7-flash", "gemini-flash-lite-latest",
-                 "gemini-3.5-flash-lite"]
+# 03.12: gemini-3.8-flash почти всё время 503/504, flash-lite-latest — 404 (нет такой) → стабильная первой
+GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
 
 SCOUT = """Ты — монтажёр вирусных роликов про CS2 для русского TikTok и сам фанат CS. Тебе дали кусок видео
 (со звуком) и расшифровку речи с таймкодами (время — от начала этого куска). Найди до {n} фрагментов
@@ -382,8 +387,10 @@ SCOUT = """Ты — монтажёр вирусных роликов про CS2 
 - хайлайт/клатч/эйс/смешное/баг: есть завязка и развязка, ясно, что произошло;
 - обзор (обновление, карта, скин, операция): одна новость/мысль целиком, с объяснением.
 Не бери: приветствия, «подписывайтесь», рекламу, перечисление без объяснения, середину мысли без начала,
-куски с АНГЛИЙСКОЙ речью, куски, где говорит стример (вебка, чат, донаты, алерты стрима).
-Русская речь ютубера-рассказчика — можно; без речи (игра, музыка) — можно.
+куски с АНГЛИЙСКОЙ речью, куски, где говорит стример (чат, донаты, алерты стрима),
+куски, где В КАДРЕ ВЕБКА — лицо или руки человека (даже маленькое окошко в углу). Вебка портит ролик;
+куски, где на экране ИЕРОГЛИФЫ (китайские, японские, корейские надписи) или аниме-вставки.
+Русская речь за кадром (ютубер рассказывает) — можно; без речи (игра, музыка) — можно.
 start — с начала фразы, где начинается мысль (никакой долгой раскачки), end — когда мысль договорена.
 Для каждого: start, end (секунды от начала куска), kind, what (одной фразой, о чём), hook (что зацепит в первые
 3 секунды), why_watch (почему досмотрят), score 1–10 (строго, как зритель)."""
@@ -401,7 +408,11 @@ VERDICT = """Представь, что ты обычный человек: ли
 - liked: понравился ли тебе ролик.
 - would_finish: досмотрел бы до конца, а не свайпнул на 3-й секунде.
 - clear: понятно ли без остального видео (нет «как я говорил выше», не обрывается на середине мысли).
-  Если слышна английская речь или это стрим (вебка стримера, чат, донаты, алерты) — clear=false.
+  Если слышна английская речь или это стрим (чат, донаты, алерты) — clear=false.
+- webcam: true, если ХОТЯ БЫ НА СЕКУНДУ в кадре видна вебка — лицо, голова или руки человека (окошко в углу,
+  камера во весь экран, руки на клавиатуре). Голос за кадром без лица — это не вебка (false).
+- foreign_text: true, если хоть на секунду на экране ИЕРОГЛИФЫ (китайские, японские, корейские надписи) или
+  аниме-вставки. Обычный интерфейс игры и английские слова в игре — не считаются (false).
 - score: 1–10 честно. 9–10 — переслал бы другу; 7–8 — хорошо, досмотрел; 5–6 — так себе; ≤4 — свайп.
 - trim_start, trim_end: сколько секунд отрезать в начале/конце, если там лишнее (0 — ничего).
 - punch_at: секунда от начала ролика, где ГЛАВНЫЙ момент (фраг, панчлайн, самый важный показ) — там будет
@@ -411,10 +422,11 @@ VERDICT = """Представь, что ты обычный человек: ли
 - description: 1–2 живых предложения для поста + хэштеги #cs2 #кс2 #counterstrike2 и 1–3 по теме."""
 
 VERDICT_SCHEMA = {"type": "object",
-                  "required": ["feeling", "liked", "would_finish", "clear", "score", "trim_start", "trim_end",
-                               "punch_at", "title", "description"],
+                  "required": ["feeling", "liked", "would_finish", "clear", "webcam", "score", "trim_start",
+                               "foreign_text", "trim_end", "punch_at", "title", "description"],
                   "properties": {"feeling": {"type": "string"}, "liked": {"type": "boolean"},
                                  "would_finish": {"type": "boolean"}, "clear": {"type": "boolean"},
+                                 "webcam": {"type": "boolean"}, "foreign_text": {"type": "boolean"},
                                  "score": {"type": "integer"}, "trim_start": {"type": "number"},
                                  "trim_end": {"type": "number"}, "punch_at": {"type": "number"},
                                  "title": {"type": "string"},
@@ -440,11 +452,13 @@ class AI:
             from google import genai
             from google.genai import types
             self.types = types
-            self.gemini = [genai.Client(api_key=k, http_options=types.HttpOptions(timeout=180_000)) for k in keys]
+            # 90 с на ответ: дольше Gemini «висит» только при перегрузке (видели 504 через 4 минуты)
+            self.gemini = [genai.Client(api_key=k, http_options=types.HttpOptions(timeout=90_000)) for k in keys]
         self.or_key = os.getenv("OPENROUTER_API_KEY", "")
         self.or_models: list[str] | None = None
         self.dead: set[str] = set()
         self.answers = 0                  # сколько раз ИИ ответил за запуск
+        self.fails: dict[str, int] = {}   # сколько раз подряд модель была перегружена (5xx)
         self.errors: list[str] = []       # последние ошибки ИИ (для сообщения в Telegram)
 
     def ready(self) -> bool:
@@ -472,11 +486,14 @@ class AI:
                     d = json.loads(r.text or "")
                     d["model"] = m
                     self.answers += 1
+                    self.fails[key] = 0
                     return d
                 except Exception as e:
                     code = getattr(e, "code", 0) or 0
                     self.errors = (self.errors + [f"Gemini {m}: {type(e).__name__} {code or ''} {str(e)[:120]}"])[-5:]
-                    if not (isinstance(code, int) and code >= 500):
+                    self.fails[key] = self.fails.get(key, 0) + 1
+                    # лимит / нет модели (4xx) — сразу до конца запуска; перегрузка (5xx) — после 2 раз подряд
+                    if not (isinstance(code, int) and code >= 500) or self.fails[key] >= 2:
                         self.dead.add(key)
                     log(f"   Gemini {m} (ключ {ci + 1}): {type(e).__name__} {code or ''} — дальше")
         return None
@@ -543,15 +560,18 @@ def scout(ai: AI, source: Path, segs: list[dict], dur_all: float, lo: float, hi:
         if not d:
             log(f"   разведка {tc(a)}–{tc(b)}: ИИ не ответил")
             continue
+        short = 0
         for s in d.get("segments") or []:
             if not isinstance(s, dict):
                 continue
             st, en = a + num(s.get("start"), -1), a + num(s.get("end"), -1)
             s["score"] = num(s.get("score"))
             if en - st < lo * 0.7 or en <= st:
+                short += 1
                 continue
             cands.append({**s, "start": st, "end": en})
-        log(f"   разведка {tc(a)}–{tc(b)} ({d['model']}): кандидатов {len(d.get('segments') or [])}")
+        log(f"   разведка {tc(a)}–{tc(b)} ({d['model']}): кандидатов {len(d.get('segments') or [])}"
+            + (f", из них короче {lo * 0.7:.0f} с: {short}" if short else ""))
     return sorted(cands, key=lambda c: c.get("score", 0), reverse=True)
 
 
@@ -833,11 +853,19 @@ def notify(text: str) -> None:
 
 # ───────────────────────────── главный сценарий ─────────────────────────────
 
+class SkipVideo(Exception):
+    """Видео не подходит целиком — запоминаем его и больше не берём."""
+
+
 def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float, banner_position: str,
                send: bool, done: int, failed: list[str]) -> tuple[int, list[list[float]]]:
     """Один исходник → до `need` клипов. Возвращает (сколько сделано, какие отрезки взяты)."""
     dur_all = probe(source).duration
-    segs = transcribe(source, TEMP / f"{re.sub(r'[^A-Za-z0-9_-]', '_', src['id'])[:40]}.words.json")
+    segs, lang, prob = transcribe(source, TEMP / f"{re.sub(r'[^A-Za-z0-9_-]', '_', src['id'])[:40]}.words.json")
+    talk = sum(s["end"] - s["start"] for s in segs) / max(dur_all, 1.0)
+    if lang and lang not in SPEECH_LANGS and prob > 0.7 and talk > 0.4:
+        # всё видео — сплошная речь не на русском: любой кусок будет с английским голосом, не тратим время
+        raise SkipVideo(f"видео целиком на языке «{lang}» (речь {talk:.0%} времени)")
     if ai.ready():
         cands = scout(ai, source, segs, dur_all, lo, hi, need)
     else:  # без ИИ — просто куски по границам фраз (только для проверки монтажа)
@@ -875,9 +903,15 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             log(f"   {tc(st)}: ИИ не ответил — пропуск")
             continue
         score = num(v.get("score"))
-        ok = truthy(v.get("liked")) and truthy(v.get("would_finish")) and truthy(v.get("clear")) and score >= MIN_SCORE
+        cam, cjk = truthy(v.get("webcam")), truthy(v.get("foreign_text"))
+        why = [w for w, bad in (("не понравилось", not truthy(v.get("liked"))),
+                                ("не досмотрел бы", not truthy(v.get("would_finish"))),
+                                ("непонятно / англ. речь / стрим", not truthy(v.get("clear"))),
+                                ("вебка", cam), ("иероглифы", cjk),
+                                (f"оценка ниже {MIN_SCORE}", score < MIN_SCORE)) if bad]
+        ok = not why
         log(f"   {tc(st)}–{tc(en)} «{str(c.get('what', ''))[:60]}» → {score:.0f}/10 "
-            f"{'✅' if ok else '❌'} «{str(v.get('feeling', ''))[:110]}»")
+            f"{'✅' if ok else '❌ ' + ', '.join(why)} «{str(v.get('feeling', ''))[:110]}»")
         if not ok:
             continue
         st2 = st + max(0.0, min(num(v.get("trim_start")), 15))
@@ -974,6 +1008,12 @@ def main() -> int:
         for s in sources:
             log(f"   найдено: {s['title'][:70]} ({s['channel']}, {s['views']:,} просм.)")
 
+    if not find_banner():
+        msg = "баннера нет: положи assets/banner.mp4 или assets/banner.png в репозиторий — ролики пока без баннера"
+        log(f"ВНИМАНИЕ: {msg}")
+        if send:
+            notify(f"⚠️ {msg}")
+
     ai = AI()
     if not ai.ready():
         if in_ci or send:   # без ИИ куски берутся подряд — такое слать не нужно
@@ -999,6 +1039,13 @@ def main() -> int:
             log(f"   {probe(source).duration / 60:.1f} мин, автор: {s['channel'] or '—'}")
             made, used = make_clips(s, source, ai, count - done, lo, hi, a.banner_position, send, done, failed)
             done += made
+        except SkipVideo as e:
+            log(f"   пропуск: {e}")
+            if not a.file:
+                state["videos"][s["id"]] = {"title": s["title"][:120], "skip": str(e)[:100],
+                                            "date": time.strftime("%Y-%m-%d")}
+                save_state(state)
+            continue
         except Exception as e:      # сбой мог быть случайным — видео не запоминаем, возьмём в другой раз
             failed.append(f"{s['title'][:60]}: {redact(str(e))[:300]}")
             log(f"   ОШИБКА видео: {e}")
