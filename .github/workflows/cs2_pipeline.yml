@@ -111,13 +111,7 @@ jobs:
           if [ -f bot.log ]; then
             python -c "import sys; sys.path.insert(0, 'scripts'); from process_cs2 import redact; print(redact(open('bot.log', encoding='utf-8', errors='replace').read()[-15000:]))" > logs/last.log
           fi
-          git config user.name "cs2-highlights-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -f logs/last.log ]; then git add -f logs/last.log; fi
-          if [ -f state.json ]; then git add state.json; fi
-          git diff --cached --quiet && exit 0
-          git commit -m "state: использованные видео и журнал [skip ci]"
-          for i in 1 2 3; do git pull --rebase --autostash && git push && exit 0; sleep 5; done
+          python scripts/save_state.py   # объединяет память со свежей версией из репозитория и пушит
 
       - name: Сохранить клипы (Artifacts внизу страницы запуска, 3 дня)
         if: always()
