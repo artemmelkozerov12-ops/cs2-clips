@@ -30,8 +30,8 @@ on:
         description: "Где баннер"
         required: false
         type: choice
-        options: ["bottom", "top"]
-        default: "bottom"
+        options: ["center", "bottom", "top"]
+        default: "center"
 
 permissions:
   contents: write     # сохранить state.json — какие видео уже использованы (чтобы не повторяться)

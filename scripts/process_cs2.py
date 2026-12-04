@@ -756,18 +756,24 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
     if banner:
         b = probe(banner)
         bh = int(BANNER_W * b.height / b.width) if b.width else 300
-        y = str(max(title_bottom + 10, fg_top - 16 - bh)) if banner_position == "top" \
-            else str(min(BANNER_BOTTOM_Y, H - bh))
+        if banner_position == "center":       # по центру экрана (решение пользователя 04.12.2026)
+            y = str((H - bh) // 2)
+        elif banner_position == "top":
+            y = str(max(title_bottom + 10, fg_top - 16 - bh))
+        else:
+            y = str(min(BANNER_BOTTOM_Y, H - bh))
         scale = f"scale={BANNER_W}:-2" + (f",chromakey={BANNER_CHROMA}" if BANNER_CHROMA else "") + ",format=rgba"
         is_png = banner.suffix == ".png"
         if BANNER_MODE == "freeze":
             bd = BANNER_PNG_SECONDS if is_png else b.duration
-            mid = round(min((dur + bd) / 2, dur - 1.0), 3)   # середина ИТОГОВОГО ролика (клип + баннер)
+            mid = round(dur / 2, 3)   # ровно середина самого ролика: ролик 22 с → баннер с 11-й секунды
             total = dur + bd
             inputs += (["-loop", "1", "-framerate", str(FPS), "-t", f"{bd:.3f}", "-i", str(banner)] if is_png
                        else ["-i", str(banner)])
             fc += ["[titled]split=2[v1][v2]",
-                   f"[v1]trim=0:{mid},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={bd:.3f}[va]",
+                   # видео «выключено» на время баннера: стоп-кадр, затемнённый на 80 %, звука ролика нет
+                   f"[v1]trim=0:{mid},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={bd:.3f},"
+                   f"drawbox=x=0:y=0:w=iw:h=ih:color=black@0.8:t=fill:enable='gte(t,{mid})'[va]",
                    f"[v2]trim=start={mid},setpts=PTS-STARTPTS[vb]",
                    f"[1:v]fps={FPS},{scale},setpts=PTS-STARTPTS+{mid}/TB[bn]",
                    f"[va][bn]overlay=x=(W-w)/2:y={y}:enable='between(t,{mid},{mid + bd:.3f})':eof_action=pass[vab]",
@@ -961,7 +967,8 @@ def main() -> int:
     ap.add_argument("--count", type=int, default=int(os.getenv("CLIPS_COUNT") or 3))
     ap.add_argument("--duration", type=float, default=float(os.getenv("CLIP_DURATION") or 60),
                     help="максимальная длина клипа, с (30–90); минимальная — половина")
-    ap.add_argument("--banner-position", choices=["bottom", "top"], default=os.getenv("BANNER_POSITION") or "bottom")
+    ap.add_argument("--banner-position", choices=["center", "bottom", "top"],
+                    default=os.getenv("BANNER_POSITION") or "center")
     ap.add_argument("--no-send", action="store_true", help="только смонтировать в output/, не слать в Telegram")
     a = ap.parse_args()
     try:
