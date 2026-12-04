@@ -197,12 +197,32 @@ def ytdlp_opts(**extra) -> dict:
     o = {"quiet": True, "no_warnings": True, "noprogress": True,
          # новые версии yt-dlp решают задачи YouTube через JavaScript: Deno или Node (Node стоит на серверах GitHub)
          "js_runtimes": {"deno": {}, "node": {}}, **extra}
+    global _COOKIES_LOGGED
     c = os.getenv("YT_COOKIES", "").strip()
     if c:
         TEMP.mkdir(exist_ok=True)
-        (TEMP / "cookies.txt").write_text(c + "\n", encoding="utf-8")
+        lines = c.replace("\r\n", "\n").split("\n")
+        if not lines[0].startswith(("# Netscape", "# HTTP Cookie")):
+            lines.insert(0, "# Netscape HTTP Cookie File")    # yt-dlp требует этот заголовок первой строкой
+        # строка куки — 7 полей через табуляцию; если при копировании табы стали пробелами — чиним
+        fixed = [ln if ln.startswith("#") or "\t" in ln or not ln.strip() else "\t".join(ln.split(None, 6))
+                 for ln in lines]
+        (TEMP / "cookies.txt").write_text("\n".join(fixed) + "\n", encoding="utf-8")
         o["cookiefile"] = str(TEMP / "cookies.txt")
+        if not _COOKIES_LOGGED:   # в журнал — только сводка, без значений кук
+            yt = [ln for ln in fixed if "youtube.com" in ln and not ln.startswith("#")]
+            names = {ln.split("\t")[5] for ln in yt if ln.count("\t") >= 6}
+            login = any(n in names for n in ("SID", "SAPISID", "__Secure-3PSID", "LOGIN_INFO"))
+            log(f"   куки YouTube: строк {len(fixed)}, записей youtube.com {len(yt)}, "
+                f"вход в аккаунт: {'да' if login else 'НЕТ — куки без входа, YouTube их не примет'}")
+            _COOKIES_LOGGED = True
+    elif not _COOKIES_LOGGED:
+        log("   секрета YT_COOKIES нет (или он пустой)")
+        _COOKIES_LOGGED = True
     return o
+
+
+_COOKIES_LOGGED = False
 
 
 def search_videos(state: dict, limit: int = 3) -> list[dict]:
