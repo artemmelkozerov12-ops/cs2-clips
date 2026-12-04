@@ -307,7 +307,12 @@ def transcribe(source: Path, cache: Path) -> list[dict]:
         return json.loads(cache.read_text(encoding="utf-8"))
     log(f"   расшифровка речи (Whisper {WHISPER_MODEL})…")
     t0 = time.time()
-    segs, info = whisper().transcribe(str(source), word_timestamps=True, vad_filter=True, beam_size=1)
+    # звук достаёт ffmpeg (16 кГц, моно) и отдаёт Whisper готовым массивом: так не зависим от библиотеки PyAV,
+    # у новых версий которой Whisper падает («open() got an unexpected keyword argument 'metadata_errors'»)
+    import numpy as np
+    p = run_ffmpeg(["-i", str(source), "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], "звук для Whisper")
+    audio = np.frombuffer(p.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    segs, info = whisper().transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=1)
     log(f"   язык видео: {info.language} ({info.language_probability:.0%})")
     out = [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip(),
             "words": [[round(w.start, 2), round(w.end, 2), w.word.strip()] for w in (s.words or [])]} for s in segs]
