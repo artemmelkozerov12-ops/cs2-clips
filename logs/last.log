@@ -1,74 +1,48 @@
-17:59:48 Ищу на YouTube видео про CS2…
-17:59:48    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
-18:00:10    найдено: Counter-Strike 2 — глазами новичка (Киряша, 827,853 просм.)
-18:00:10    найдено: BEST MOMENTS of IEM Cologne Major 2026 Playoffs | CS2 (ESL Counter-Strike Highlights, 761,245 просм.)
-18:00:10    найдено: 🤔100 Быстрых Фактов о КС 2 ! (King jr , 5,048,888 просм.)
-18:00:11 Видео: Counter-Strike 2 — глазами новичка
-18:00:35    19.0 мин, автор: Киряша
-18:00:35    расшифровка речи (Whisper base)…
-[0;93m2026-12-04 18:00:37.615825087 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-18:00:40    язык видео: ru (99%)
-18:02:09    фраз: 170, 95 с
-18:04:29    Gemini gemini-3.5-flash (ключ 1): ClientError 429 — дальше
-18:04:43    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
-18:06:11    Gemini gemini-3.8-flash (ключ 1): ServerError 504 — дальше
-18:06:19    разведка 0:00–10:30 (gemini-3.5-flash-lite): кандидатов 1
-18:08:30    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
-18:08:30    Gemini gemini-3.8-flash (ключ 1): ClientError 429 — дальше
-18:08:44    разведка 10:00–19:02 (gemini-3.5-flash-lite): кандидатов 2
-18:08:44    кандидатов: 3
-18:09:09    9:58–10:43 «История первого калиброванного матча в Anubis и читеры» → 9/10 ✅ «Ахах, классический паблик в кс, когда в каждой тиме по софтеру. Жизненно.»
-18:09:25    0:00–0:39 «Ностальгия по старым каткам в CS 1.6 по стационарному телефо» → 9/10 ✅ «Ностальгия жесткая, вспомнил как сам по домашнему телефону базарил в КС 1.6.»
-18:09:25    20:12: не удалось проверить язык — ffmpeg (звук куска) упал: , 44100 Hz, stereo, fltp, 128 kb/s (default)
-    Metadata:
-      handler_name    : ISO Media file produced by Google Inc.
-      vendor_id       : [0][0][0][0]
-Stream mapping:
-  Stream #0:1 -> #0:0 (aac (native) -> pcm_s16le (native))
-Press [q] to stop, [?] for help
-[trim for input stream 0:1 @ 0x745350002a40] Value -69970000.000000 for parameter 'durationi' out of range [0 - 9.22337e+18]
-[trim for input stream 0:1 @ 0x745350002a40] Error configuring the atrim filterError reinitializing filters!
-[af#0:0 @ 0x5662c2c2d880] Task finished with error code: -34 (Numerical result out of range)
-[af#0:0 @ 0x5662c2c2d880] Terminating thread with return code -34 (Numerical result out of range)
-[aost#0:0/pcm_s16le @ 0x5662c2d20e80] [enc:pcm_s16le @ 0x5662c2d1d400] Could not open encoder before EOF
-[aost#0:0/pcm_s16le @ 0x5662c2d20e80] Task finished with error code: -22 (Invalid argument)
-[aost#0:0/pcm_s16le @ 0x5662c2d20e80] Terminating thread with return code -22 (Invalid argument)
-[out#0/s16le @ 0x5662c2d1d300] Nothing was written into output file, because at least one of its streams received no packets.
-size=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.00    
-Conversion failed!
-18:09:25    20:12: ошибка проверки — ffmpeg (превью для Gemini) упал:  range)
-[trim_in_0:0 @ 0x70abb000fb80] Value -69970000.000000 for parameter 'durationi' out of range [0 - 9.22337e+18]
-[trim_in_0:0 @ 0x70abb000fb80] Error configuring the trim filterError reinitializing filters!
-[vf#0:0 @ 0x5989f7a9f280] Task finished with error code: -34 (Numerical result out of range)
-[vf#0:0 @ 0x5989f7a9f280] Terminating thread with return code -34 (Numerical result out of range)
-[aost#0:1/aac @ 0x5989f7b92080] [enc:aac @ 0x5989f7b92740] Could not open encoder before EOF
-[aost#0:1/aac @ 0x5989f7b92080] Task finished with error code: -22 (Invalid argument)
-[aost#0:1/aac @ 0x5989f7b92080] Terminating thread with return code -22 (Invalid argument)
-[vost#0:0/libx264 @ 0x5989f7b96ec0] [enc:libx264 @ 0x5989f7b934c0] Could not open encoder before EOF
-[vost#0:0/libx264 @ 0x5989f7b96ec0] Task finished with error code: -22 (Invalid argument)
-[vost#0:0/libx264 @ 0x5989f7b96ec0] Terminating thread with return code -22 (Invalid argument)
-[out#0/mp4 @ 0x5989f7aa2380] Nothing was written into output file, because at least one of its streams received no packets.
-frame=    0 fps=0.0 q=0.0 Lsize=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.02    
-Conversion failed!
-18:09:25 Клип 1: 9:58–10:43 (45 с), «КАТКА С ЧИТЕРАМИ В CS2»
-18:11:04    готово: cs2_clip_01.mp4 — 50.6 с, 24.2 МБ, баннер banner.mp4
-18:11:06    отправлен в Telegram
-18:11:06 Клип 2: 0:00–0:39 (40 с), «НОСТАЛЬГИЯ ПО КС 1.6 И ТЕЛЕФОНАМ»
-18:12:34    готово: cs2_clip_02.mp4 — 45.9 с, 22.3 МБ, баннер banner.mp4
-18:12:37    отправлен в Telegram
-18:12:37 Видео: BEST MOMENTS of IEM Cologne Major 2026 Playoffs | CS2
-18:12:51    14.8 мин, автор: ESL Counter-Strike Highlights
-18:12:51    расшифровка речи (Whisper base)…
-18:12:55    язык видео: en (99%)
-18:13:35    фраз: 175, 44 с
-18:13:35    пропуск: видео целиком на языке «en» (речь 75% времени)
-18:13:35 Видео: 🤔100 Быстрых Фактов о КС 2 !
-18:13:48    8.7 мин, автор: King jr 
-18:13:48    расшифровка речи (Whisper base)…
-18:13:51    язык видео: ru (99%)
-18:14:29    фраз: 190, 40 с
-18:16:29    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
-18:16:29    разведка 0:00–8:43: ИИ не ответил
-18:16:29    кандидатов: 0
-18:16:29 Итог: готово 2 из 3, ошибок: 1
+23:07:47 Ищу на YouTube видео про CS2…
+23:07:48    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+23:08:05    найдено: EVERY FACEIT LEVEL'S MISTAKES IN CS2! (Kuro, 581,180 просм.)
+23:08:05    найдено: No BS Guide to Improving at CS2 (RyderDie, 1,656,606 просм.)
+23:08:05    найдено: 0.01% CS2 МОМЕНТЫ (NadeKing На Русском, 1,853,878 просм.)
+23:08:06 Видео: EVERY FACEIT LEVEL'S MISTAKES IN CS2!
+23:08:42    19.7 мин, автор: Kuro
+23:08:42    расшифровка речи (Whisper base)…
+[0;93m2026-12-04 23:08:44.590492840 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+23:08:47    язык видео: ru (100%)
+23:10:06    фраз: 232, 84 с
+23:13:12    разведка 0:00–10:30 (gemini-3.5-flash): кандидатов 3
+23:15:22    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+23:15:22    Gemini gemini-3.7-flash (ключ 1): ClientError 429 — дальше
+23:15:23    Gemini gemini-3.8-flash (ключ 1): ClientError 429 — дальше
+23:15:31    разведка 10:00–19:42 (gemini-3.5-flash-lite): кандидатов 1
+23:15:31    кандидатов: 4
+23:15:46    Gemini gemini-3.5-flash (ключ 1): ClientError 429 — дальше
+23:15:52    5:04–6:00 «Базовый раскид основных смоков на карте Mirage» → 9/10 ✅ «Полезный гайд, сразу сохранил в избранное, чтобы раскидки на Мираже учить перед каткой.»
+23:16:10    18:47–19:42 «Как игроки высокого эло сливают выигранные раунды из-за игры» → 8/10 ❌ вебка «Интересный разбор ситуации из катки, полезно послушать про то, как типы сливают выигранные раунды.»
+23:16:24    3:07–3:59 «Правила контроля экономики и список мета-оружия в CS2» → 9/10 ✅ «Полезный гайд по экономике в кс, реально дельные советы для каэсеров.»
+23:16:39    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
+23:16:39    8:39: ИИ не ответил — пропуск
+23:16:39 Клип 1: 5:04–6:00 (56 с), «ИДЕАЛЬНЫЕ РАСКИДКИ НА МИРАЖЕ»
+23:18:32    готово: cs2_clip_01.mp4 — 62.2 с, 21.1 МБ, баннер banner.mp4
+23:18:34    отправлен в Telegram
+23:18:34 Клип 2: 3:07–3:59 (52 с), «КАК ПРАВИЛЬНО ЭКОНОМИТЬ В КС2»
+23:20:13    готово: cs2_clip_02.mp4 — 57.7 с, 14.5 МБ, баннер banner.mp4
+23:20:14    отправлен в Telegram
+23:20:14 Видео: No BS Guide to Improving at CS2
+23:20:33    11.3 мин, автор: RyderDie
+23:20:33    расшифровка речи (Whisper base)…
+23:20:36    язык видео: en (100%)
+23:21:15    фраз: 213, 42 с
+23:21:15    пропуск: видео целиком на языке «en» (речь 83% времени)
+23:21:15 Видео: 0.01% CS2 МОМЕНТЫ
+23:21:36    8.9 мин, автор: NadeKing На Русском
+23:21:36    расшифровка речи (Whisper base)…
+23:21:39    язык видео: ru (97%)
+23:22:01    фраз: 136, 25 с
+23:24:09    разведка 0:00–8:52 (gemini-3.5-flash-lite): кандидатов 3, отброшено (короче 21 с или время за концом видео): 2
+23:24:09    кандидатов: 1
+23:24:30    0:53–1:50 «Эйс с пистолета с последним патроном и смешными моментами» → 9/10 ✅ «забавные моменты из каток, некоторые клипы прямо вау, досмотрел с интересом»
+23:24:30 Клип 3: 0:53–1:50 (57 с), «ЛУЧШИЕ МОМЕНТЫ В CS2 КОТОРЫЕ ПОВЕРГУТ В ШОК»
+23:26:33    готово: cs2_clip_03.mp4 — 63.1 с, 30.4 МБ, баннер banner.mp4
+23:26:37    отправлен в Telegram
+23:26:37 Итог: готово 3 из 3
 
