@@ -1,20 +1,47 @@
-16:53:18 Ищу на YouTube видео про CS2…
-16:53:18    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
-16:53:37    найдено: 0.01% CS2 МОМЕНТЫ (NadeKing На Русском, 1,853,645 просм.)
-16:53:37    найдено: 100 MISTAKES NEWBIES MAKE IN CS2 AND MORE! (Kuro, 1,987,796 просм.)
-16:53:37    найдено: Counter-Strike 2 — глазами новичка (Киряша, 827,853 просм.)
-16:53:37 Видео: 0.01% CS2 МОМЕНТЫ
-16:53:53    8.9 мин, автор: NadeKing На Русском
-16:53:53    расшифровка речи (Whisper base)…
+17:04:07 Ищу на YouTube видео про CS2…
+17:04:08    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+17:04:27    найдено: 15 Beginner Tips I Wish I Knew Sooner in CS2 (louiecs2, 1,705,624 просм.)
+17:04:27    найдено: THE BEST 最 (focus, 1,410,808 просм.)
+17:04:27    найдено: lovely ❤ (csgo fragmovie) (Nowack, 6,057,262 просм.)
+17:04:27 Видео: 15 Beginner Tips I Wish I Knew Sooner in CS2
+17:04:45    11.1 мин, автор: louiecs2
+17:04:45    расшифровка речи (Whisper base)…
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-16:53:56    ОШИБКА видео: open() got an unexpected keyword argument 'metadata_errors'
-16:53:56 Видео: 100 MISTAKES NEWBIES MAKE IN CS2 AND MORE!
-16:54:11    16.1 мин, автор: Kuro
-16:54:11    расшифровка речи (Whisper base)…
-16:54:11    ОШИБКА видео: open() got an unexpected keyword argument 'metadata_errors'
-16:54:11 Видео: Counter-Strike 2 — глазами новичка
-16:54:32    19.0 мин, автор: Киряша
-16:54:32    расшифровка речи (Whisper base)…
-16:54:32    ОШИБКА видео: open() got an unexpected keyword argument 'metadata_errors'
-16:54:32 Итог: готово 0 из 3, ошибок: 3
+17:04:48    язык видео: en (99%)
+17:05:20    фраз: 165, 35 с
+17:09:36    Gemini gemini-3.8-flash (ключ 1): ServerError 504 — дальше
+17:09:45    разведка 0:00–10:30 (gemini-3.5-flash): кандидатов 0
+17:09:56    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+17:10:01    разведка 10:00–11:07 (gemini-3.5-flash): кандидатов 0
+17:10:01    кандидатов: 0
+17:10:01 Видео: THE BEST 最
+17:10:10    2.3 мин, автор: focus
+17:10:10    расшифровка речи (Whisper base)…
+17:10:10    язык видео: ru (78%)
+17:10:13    фраз: 6, 4 с
+17:10:38    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+17:10:48    разведка 0:00–2:16 (gemini-3.5-flash): кандидатов 3
+17:10:48    кандидатов: 3
+17:11:03    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+17:11:10    0:13–0:51 «Динамичный фрагмувик с ноускопами из AWP и headshot-серией с» → 8/10 ❌ «Энергичный эдит под фонк с аниме-озвучкой, сочные фраги с дигла и авп смотрятся на одном дыхании.»
+17:11:23    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+17:11:28    1:38–2:10 «Аниме-эдит с фрагами из AWP и Deagle на картах Mirage и Anub» → 7/10 ❌ «Обычный, но качественный мувик под музыку с сочными фрагами. Зашло, смотрится на одном дыхании благодаря быстр»
+17:11:45    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+17:11:45    Gemini gemini-3.5-flash (ключ 1): ClientError 429 — дальше
+17:11:53    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
+17:11:53    Gemini gemini-flash-lite-latest (ключ 1): ClientError 404 — дальше
+17:11:55    1:10–1:48 «Нарезка сочных фрагов с AWP и Deagle с прострелами в дым.» → 8/10 ✅ «Динамичная нарезка с крутыми моментами, зашло, приятно смотреть под жесткий бит.»
+17:11:55 Клип 1: 1:10–1:48 (38 с), «ЛУЧШИЕ МОМЕНТЫ В CS2 ПОД МУЗЫКУ»
+17:12:55    готово: cs2_clip_01.mp4 — 37.6 с, 19.2 МБ, без баннера
+17:12:57    отправлен в Telegram
+17:12:57 Видео: lovely ❤ (csgo fragmovie)
+17:13:22    2.7 мин, автор: Nowack
+17:13:22    расшифровка речи (Whisper base)…
+17:13:22    язык видео: en (63%)
+17:13:22    фраз: 0, 1 с
+17:16:45    Gemini gemini-3.8-flash (ключ 1): ServerError 504 — дальше
+17:16:47    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
+17:16:54    разведка 0:00–2:43 (gemini-3.5-flash-lite): кандидатов 3
+17:16:54    кандидатов: 0
+17:16:54 Итог: готово 1 из 3
 
