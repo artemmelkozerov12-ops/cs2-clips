@@ -492,7 +492,22 @@ class AI:
                     code = getattr(e, "code", 0) or 0
                     self.errors = (self.errors + [f"Gemini {m}: {type(e).__name__} {code or ''} {str(e)[:120]}"])[-5:]
                     self.fails[key] = self.fails.get(key, 0) + 1
-                    # лимит / нет модели (4xx) — сразу до конца запуска; перегрузка (5xx) — после 2 раз подряд
+                    text = str(e)
+                    per_day = "PerDay" in text or "per day" in text.lower() or "limit: 0" in text
+                    if code == 429 and not per_day and self.fails[key] <= 2:
+                        # лимит запросов В МИНУТУ — через полминуты проходит; ждём и пробуем эту же модель снова
+                        log(f"   Gemini {m}: лимит в минуту — жду 35 с")
+                        time.sleep(35)
+                        try:
+                            r = client.models.generate_content(model=m, contents=parts, config=conf)
+                            d = json.loads(r.text or "")
+                            d["model"] = m
+                            self.answers += 1
+                            self.fails[key] = 0
+                            return d
+                        except Exception as e2:
+                            log(f"   Gemini {m}: снова {type(e2).__name__} {getattr(e2, 'code', '') or ''}")
+                    # лимит в день / нет модели (4xx) — до конца запуска; перегрузка (5xx) — после 2 раз подряд
                     if not (isinstance(code, int) and code >= 500) or self.fails[key] >= 2:
                         self.dead.add(key)
                     log(f"   Gemini {m} (ключ {ci + 1}): {type(e).__name__} {code or ''} — дальше")
@@ -566,12 +581,16 @@ def scout(ai: AI, source: Path, segs: list[dict], dur_all: float, lo: float, hi:
                 continue
             st, en = a + num(s.get("start"), -1), a + num(s.get("end"), -1)
             s["score"] = num(s.get("score"))
+            if st < a or st >= b - 1:      # Gemini ошиблась со временем (бывает «20:12» в 19-минутном видео)
+                short += 1
+                continue
+            en = min(en, b, dur_all)
             if en - st < lo * 0.7 or en <= st:
                 short += 1
                 continue
             cands.append({**s, "start": st, "end": en})
         log(f"   разведка {tc(a)}–{tc(b)} ({d['model']}): кандидатов {len(d.get('segments') or [])}"
-            + (f", из них короче {lo * 0.7:.0f} с: {short}" if short else ""))
+            + (f", отброшено (короче {lo * 0.7:.0f} с или время за концом видео): {short}" if short else ""))
     return sorted(cands, key=lambda c: c.get("score", 0), reverse=True)
 
 
