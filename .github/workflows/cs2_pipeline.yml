@@ -80,6 +80,10 @@ jobs:
               || echo "Montserrat не скачался — будет DejaVu Sans Bold"
           fi
 
+      - name: Свежая память (state.json) — чтобы не брать уже использованные видео
+        # служебный запуск начинается с кода на момент своего коммита; память берём самую новую из main
+        run: git fetch -q origin main && git checkout origin/main -- state.json || echo "свежей памяти нет — беру как есть"
+
       - name: Нарезка и отправка в Telegram
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}         # бесплатно, тот же ключ, что у бота Колотая

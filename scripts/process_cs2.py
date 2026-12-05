@@ -526,7 +526,7 @@ class AI:
                 try:
                     r = client.models.generate_content(model=m, contents=parts, config=conf)
                     d = json.loads(r.text or "")
-                    d["model"] = m
+                    d["model"] = f"{m}, ключ {ci + 1}"
                     self.answers += 1
                     self.fails[key] = 0
                     return d
@@ -543,7 +543,7 @@ class AI:
                         try:
                             r = client.models.generate_content(model=m, contents=parts, config=conf)
                             d = json.loads(r.text or "")
-                            d["model"] = m
+                            d["model"] = f"{m}, ключ {ci + 1}"
                             self.answers += 1
                             self.fails[key] = 0
                             return d
@@ -1004,6 +1004,7 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             st = next((x["start"] for x in segs if x["start"] >= INTRO_SKIP), INTRO_SKIP)
         en = min(en, st + hi + 5, dur_all - OUTRO_SKIP)
         if en - st < lo * 0.7:
+            log(f"   {tc(c['start'])}: после отрезания заставки/концовки остаётся {max(0.0, en - st):.0f} с — мало")
             continue
         if any(st < x["end"] and x["start"] < en for x in chosen):
             continue
@@ -1042,6 +1043,9 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         log(f"   {tc(st)}–{tc(en)} «{str(c.get('what', ''))[:60]}» → {score:.0f}/10 "
             f"{'✅' if ok else '❌ ' + ', '.join(why)}{f' (размыть: {len(cover)})' if cover else ''} "
             f"«{str(v.get('feeling', ''))[:110]}»")
+        if cam and len(webcam_seen) >= 2:   # у видео вебка почти везде — не тратим лимит Gemini, берём следующее
+            log("   вебка уже во втором куске — это видео дальше не смотрю")
+            break
         if not ok:
             continue
         st2 = st + max(0.0, min(num(v.get("trim_start")), 15))
