@@ -68,7 +68,8 @@ BANNER_CHROMA = ""                  # убрать зелёный фон у bann
 # момент, полоска прогресса, затухание в конце
 FLASH_IN = 0.35                     # белая вспышка в начале, секунд (0 — выкл.)
 TITLE_FADE = 0.5                    # заголовок проявляется за столько секунд
-PUNCH_ZOOM, PUNCH_LEN = 1.15, 1.4   # наезд на главный момент: приближение ×1.15 на 1.4 с
+PUNCH_ZOOM, PUNCH_LEN = 1.15, 1.6   # один плавный зум на ролик: на главный момент, ×1.15, держим 1.6 с
+ZOOM_RAMP = 0.35                    # за сколько секунд камера подъезжает и отъезжает
 PROGRESS_BAR = False                # полоска прогресса под видео (пользователь: не нужна, 05.12.2026)
 FADE_OUT = 0.5                      # затухание картинки и звука в конце, секунд
 LOUDNORM = "I=-14:TP=-1.5:LRA=11"
@@ -76,6 +77,8 @@ CRF, PRESET, AUDIO_BR, MAX_MB = 20, "fast", 128, 45   # crf 20 — чётче к
 HASHTAGS = "#cs2 #кс2 #counterstrike2 #кс2фишки #cs2tips"
 FALLBACK_TITLE = "ЭТО НУЖНО ЗНАТЬ В CS2"
 MIN_SCORE = 7                       # оценка «зрителя» ниже — не выкладываем
+COVER_OVERLAYS = False              # размывать вебку/чат вместо отказа (пользователь 05.12: лучше видео без вебки)
+WEBCAM_CHANNEL_LIMIT = 2            # канал, у которого вебка попалась столько раз, больше не берём
 INTRO_SKIP, OUTRO_SKIP = 15.0, 10.0 # первые 15 с видео (заставка канала) и последние 10 с (концовка) не берём
 WHISPER_MODEL = "base"              # base — быстро на процессоре; расшифровка нужна Gemini, для резки по фразам
                                     # и чтобы узнать язык речи
@@ -232,6 +235,7 @@ def search_videos(state: dict, limit: int = 5) -> list[dict]:
     приносил разное."""
     import yt_dlp
     found: dict[str, dict] = {}
+    cams = state.get("webcam_channels") or {}
     errors = []
     queries = random.sample(SEARCH_QUERIES, k=6)
     with yt_dlp.YoutubeDL(ytdlp_opts(extract_flat=True, playlistend=20)) as y:
@@ -248,7 +252,7 @@ def search_videos(state: dict, limit: int = 5) -> list[dict]:
                 low = f"{title} {e.get('channel') or ''}".lower()
                 if (not vid or vid in state["videos"] or vid in found
                         or CJK.search(title)                                   # иероглифы в названии
-
+                        or cams.get(e.get("channel") or "", 0) >= WEBCAM_CHANNEL_LIMIT   # канал с вебкой
                         or not VIDEO_MIN <= int(e.get("duration") or 0) <= VIDEO_MAX
                         or any(w in low for w in BAD_WORDS)):
                     continue
@@ -406,7 +410,7 @@ SCOUT = """Ты — монтажёр вирусных роликов про CS2 
 - обзор (обновление, карта, скин, операция): одна новость/мысль целиком, с объяснением.
 Не бери: ЗАСТАВКУ/ИНТРО канала (логотип, анимация названия), приветствия, «подписывайтесь», рекламу, перечисление без объяснения, середину мысли без начала,
 куски с АНГЛИЙСКОЙ речью, куски, где говорит стример (чат, донаты, алерты стрима),
-куски, где ВЕБКА во весь экран или больше трети кадра (маленькое окошко вебки в углу — можно, его размоем);
+куски, где В КАДРЕ ВЕБКА — лицо или руки человека (даже маленькое окошко в углу): нужны чистые кадры игры;
 куски, где на экране ИЕРОГЛИФЫ (китайские, японские, корейские надписи) или аниме-вставки.
 Русская речь за кадром (ютубер рассказывает) — можно; без речи (игра, музыка) — можно.
 start — с начала фразы, где начинается мысль (никакой долгой раскачки), end — когда мысль договорена.
@@ -808,12 +812,15 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
           f"eq=brightness={DARKEN}[bg]",
           f"[s2]scale={FG_W}:{FG_H}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"
           + (f",fade=in:st=0:d={FLASH_IN}:color=white" if FLASH_IN else "") + "[fg0]"]
-    if punch is not None and 0.5 <= punch <= dur - 0.5:
-        # наезд: та же картинка, увеличенная и обрезанная до прежнего размера, поверх — только на главном моменте
-        a, b = max(0.0, punch - 0.3), min(dur, punch - 0.3 + PUNCH_LEN)
-        fc += ["[fg0]split=2[fga][fgb]",
-               f"[fgb]scale=trunc(iw*{PUNCH_ZOOM}/2)*2:-2,crop=iw/{PUNCH_ZOOM}:ih/{PUNCH_ZOOM}[fgz]",
-               f"[fga][fgz]overlay=(W-w)/2:(H-h)/2:enable='between(t,{a:.2f},{b:.2f})'[fg]"]
+    if punch is not None and 0.8 <= punch <= dur - 0.8:
+        # плавный зум на главный момент: за ZOOM_RAMP с мягко подъезжаем (×PUNCH_ZOOM), держим, мягко отъезжаем.
+        # Картинку перед zoompan увеличиваем в 2 раза — иначе при зуме дрожит (округление координат)
+        a = max(0.0, punch - ZOOM_RAMP - 0.2)
+        b = min(dur - ZOOM_RAMP, a + ZOOM_RAMP + PUNCH_LEN)
+        ease = (f"(clip((it-{a:.2f})/{ZOOM_RAMP},0,1)-clip((it-{b:.2f})/{ZOOM_RAMP},0,1))")
+        fc += [f"[fg0]scale=iw*2:ih*2:flags=bicubic,"
+               f"zoompan=z='1+{PUNCH_ZOOM - 1:.3f}*{ease}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':"
+               f"d=1:s={FG_W}x{FG_H}:fps={FPS},setsar=1[fg]"]
     else:
         fc.append("[fg0]null[fg]")
     fc.append("[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]")
@@ -981,6 +988,8 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
     log(f"   кандидатов: {len(cands)}")
 
     chosen: list[dict] = []
+    webcam_seen: list[int] = []
+    src["webcam_hits"] = webcam_seen        # main() запишет в state: канал с вебкой больше не берём
     for i, c in enumerate(cands[:need * 3]):
         if len(chosen) >= need:
             break
@@ -1013,13 +1022,15 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             continue
         score = num(v.get("score"))
         cam, cjk = truthy(v.get("webcam")), truthy(v.get("foreign_text"))
-        cover = cover_boxes(v.get("cover"))
-        # вебку в углу размываем; во весь экран / прыгающую или без найденного места — кусок не берём
+        cover = cover_boxes(v.get("cover")) if COVER_OVERLAYS else []
+        # вебка в кадре — кусок не берём (размытие выглядит как «скопированное»; COVER_OVERLAYS=False)
         cam_bad = truthy(v.get("webcam_full")) or (cam and not cover)
+        if cam:
+            webcam_seen.append(1)
         why = [w for w, bad in (("не понравилось", not truthy(v.get("liked"))),
                                 ("не досмотрел бы", not truthy(v.get("would_finish"))),
                                 ("непонятно / англ. речь / стрим", not truthy(v.get("clear"))),
-                                ("вебка не размывается", cam_bad), ("иероглифы", cjk),
+                                ("вебка", cam_bad), ("иероглифы", cjk),
                                 (f"оценка ниже {MIN_SCORE}", score < MIN_SCORE)) if bad]
         ok = not why
         log(f"   {tc(st)}–{tc(en)} «{str(c.get('what', ''))[:60]}» → {score:.0f}/10 "
@@ -1183,6 +1194,10 @@ def main() -> int:
         if not a.file:
             state["videos"][s["id"]] = {"title": s["title"][:120], "clips": made, "parts": used,
                                         "date": time.strftime("%Y-%m-%d")}
+            if s.get("webcam_hits") and s.get("channel"):   # у канала вебка — запоминаем, со временем не берём
+                cams = state.setdefault("webcam_channels", {})
+                cams[s["channel"]] = cams.get(s["channel"], 0) + 1
+                log(f"   у канала «{s['channel']}» вебка (раз: {cams[s['channel']]})")
             save_state(state)
 
     log(f"Итог: готово {done} из {count}" + (f", ошибок: {len(failed)}" if failed else ""))
