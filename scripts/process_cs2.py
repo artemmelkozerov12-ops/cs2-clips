@@ -87,9 +87,8 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 
 # ───────── поиск ─────────
 SEARCH_QUERIES = [
-    # английские запросы: хайлайты и мувики часто без речи (музыка + игра) — английскую речь потом отсеем
-    "cs2 highlights", "cs2 frag movie", "cs2 best moments", "cs2 ace", "cs2 clutch", "cs2 funny moments",
-    "cs2 tips and tricks", "cs2 movement tricks",
+    # английские запросы — только мувики (музыка + игра, без речи); английские хайлайты/гайды — с английской речью
+    "cs2 frag movie", "cs2 fragmovie", "cs2 montage", "cs2 edit",
     # хайлайты и мувики
     "cs2 хайлайты", "кс2 лучшие моменты", "cs2 мувик", "кс2 мувик", "cs2 frag movie", "кс2 эйс", "кс2 клатч",
     "кс2 смешные моменты", "кс2 фейлы", "фейсит кс2 моменты",
@@ -102,8 +101,10 @@ SEARCH_QUERIES = [
     "кс2 приколы", "кс2 угар", "кс2 жиза", "кс2 рофл", "кс2 тролль", "кс2 читеры спалились", "кс2 топ моменты",
     "кс2 история", "кс2 эксперимент", "кс2 мифы", "кс2 пасхалки", "кс2 скины обзор", "кс2 обновление что нового",
     "кс2 нож", "кс2 awp", "кс2 дигл", "кс2 ваншот", "кс2 1 vs 5", "кс2 рандомы", "кс2 напарники", "кс2 премьер угар",
-    "cs2 insane plays", "cs2 movie", "cs2 1v5", "cs2 deagle highlights", "cs2 awp montage",
+    "cs2 awp montage", "cs2 deagle montage",
 ]
+# английское название — берём, только если это мувик/монтаж (там обычно музыка без речи)
+MOVIE_WORDS = ["movie", "montage", "fragmovie", "frag movie", "edit", "мувик"]
 BAD_WORDS = ["чит", "cheat", "hvh", "хвх", "wallhack", "aimbot", "софт", "standoff", "стандофф", "стендофф",
              "valorant", "валорант", "fortnite", "roblox", "minecraft", "кейс", "case opening", "открыт",
              "казино", "casino", "рулет", "ставк", "промокод", "стрим", "stream", "twitch", "kick",
@@ -236,7 +237,7 @@ def ytdlp_opts(**extra) -> dict:
 _COOKIES_LOGGED = False
 
 
-def search_videos(state: dict, limit: int = 6) -> list[dict]:
+def search_videos(state: dict, limit: int = 8) -> list[dict]:
     """Видео про CS2, которых ещё не было. Популярные — выше, но с перемешиванием, чтобы каждый запуск
     приносил разное."""
     import yt_dlp
@@ -259,6 +260,7 @@ def search_videos(state: dict, limit: int = 6) -> list[dict]:
                 if (not vid or vid in state["videos"] or vid in found
                         or CJK.search(title)                                   # иероглифы в названии
                         or cams.get(e.get("channel") or "", 0) >= WEBCAM_CHANNEL_LIMIT   # канал с вебкой
+                        or (not re.search("[а-яё]", low) and not any(w in low for w in MOVIE_WORDS))
                         or not VIDEO_MIN <= int(e.get("duration") or 0) <= VIDEO_MAX
                         or any(w in low for w in BAD_WORDS)):
                     continue
