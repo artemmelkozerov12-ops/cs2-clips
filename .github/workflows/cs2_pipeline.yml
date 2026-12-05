@@ -1,10 +1,13 @@
 name: CS2 Clips
 
-# Сам запускается каждые 2 часа с 08:00 до 22:00 по Киеву — 8 раз в день по 5 роликов.
-# Вручную: вкладка Actions → «CS2 Clips» → Run workflow → (ссылку можно не вставлять) → Run workflow.
+# Работает сам круглосуточно: цикл (scripts/loop.py) делает пачку из 5 роликов каждые 2 часа с 08:00 до 22:00
+# по Киеву, живёт ~5,5 ч и в конце сам запускает следующий цикл. Расписание GitHub — только запасной будильник
+# (GitHub часто пропускает cron-запуски — 05.12 из 8 прошло 2).
+# Вручную: вкладка Actions → «CS2 Clips» → Run workflow → Run workflow — разовая пачка прямо сейчас.
+# Цикл можно запустить и вручную: в поле «Служебное» вписать 1 (или служебный коммит с «[loop]» в сообщении).
 on:
-  schedule:                # каждые 2 часа с 08:00 до 22:00 по Киеву (GitHub считает по UTC; может опоздать на 5–30 мин)
-    - cron: "0 6,8,10,12,14,16,18,20 * * *"
+  schedule:
+    - cron: "41 */4 * * *"   # запасной будильник: если цепочка циклов оборвалась, запустит новый цикл
   push:                    # служебный запуск для проверки: меняется файл .github/run-now → бот запускается
     branches: [main]
     paths: [".github/run-now"]
@@ -31,18 +34,25 @@ on:
         type: choice
         options: ["center", "bottom", "top"]
         default: "center"
+      loop:
+        description: "Служебное: 1 — круглосуточный цикл (обычно пусто — разовая пачка сейчас)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write     # сохранить state.json — какие видео уже использованы (чтобы не повторяться)
+  actions: write      # цикл в конце запускает следующий цикл
 
 concurrency:
-  group: cs2-pipeline
+  # цикл — в своей очереди (один за раз); разовые запуски (кнопка, проба) — в своей, не ждут цикл
+  group: ${{ (github.event_name == 'schedule' || inputs.loop == '1' || contains(github.event.head_commit.message, '[loop]')) && 'cs2-loop' || 'cs2-once' }}
   cancel-in-progress: false
 
 jobs:
   highlights:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -97,9 +107,14 @@ jobs:
           CLIPS_COUNT: ${{ inputs.clips_count }}
           CLIP_DURATION: ${{ inputs.clip_duration }}
           BANNER_POSITION: ${{ inputs.banner_position }}
+          LOOP: ${{ (github.event_name == 'schedule' || inputs.loop == '1' || contains(github.event.head_commit.message, '[loop]')) && '1' || '' }}
         run: |
           set -o pipefail
-          python -u scripts/process_cs2.py 2>&1 | tee bot.log
+          if [ "$LOOP" = "1" ]; then
+            python -u scripts/loop.py              # пачки по расписанию ~5,5 ч, память сохраняет после каждой
+          else
+            python -u scripts/process_cs2.py 2>&1 | tee bot.log   # разовая пачка
+          fi
 
       - name: Запомнить использованные видео и хвост журнала (logs/last.log — без секретов)
         if: always()
@@ -124,3 +139,9 @@ jobs:
           path: output/
           retention-days: 3
           if-no-files-found: ignore
+
+      - name: Следующий цикл (бот работает без перерывов)
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.loop == '1' || contains(github.event.head_commit.message, '[loop]')) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run cs2_pipeline.yml --repo "${{ github.repository }}" --ref main -f loop=1

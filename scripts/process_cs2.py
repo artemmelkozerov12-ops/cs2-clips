@@ -110,7 +110,7 @@ BAD_WORDS = ["чит", "cheat", "hvh", "хвх", "wallhack", "aimbot", "софт
              "реакц", "reaction"]
 CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")   # китайский, японский, корейский
 VIDEO_MIN, VIDEO_MAX = 60, 25 * 60   # 1–25 минут: длиннее — долго качать и расшифровывать на сервере GitHub
-TIME_BUDGET = 130 * 60              # через столько секунд работы новые видео не начинаем (лимит запуска — 180 мин)
+TIME_BUDGET = float(os.getenv("TIME_BUDGET_MIN") or 130) * 60   # после стольких секунд новые видео не начинаем
 YT_BLOCK_HINT = ("YouTube не пускает сервер GitHub («подтвердите, что вы не бот»). Добавь секрет YT_COOKIES — "
                  "см. README, раздел «YouTube не пускает».")
 T0 = time.time()
