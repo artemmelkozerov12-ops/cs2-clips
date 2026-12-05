@@ -69,13 +69,14 @@ BANNER_CHROMA = ""                  # убрать зелёный фон у bann
 FLASH_IN = 0.35                     # белая вспышка в начале, секунд (0 — выкл.)
 TITLE_FADE = 0.5                    # заголовок проявляется за столько секунд
 PUNCH_ZOOM, PUNCH_LEN = 1.15, 1.4   # наезд на главный момент: приближение ×1.15 на 1.4 с
-PROGRESS_BAR = True                 # полоска прогресса под видео
+PROGRESS_BAR = False                # полоска прогресса под видео (пользователь: не нужна, 05.12.2026)
 FADE_OUT = 0.5                      # затухание картинки и звука в конце, секунд
 LOUDNORM = "I=-14:TP=-1.5:LRA=11"
-CRF, PRESET, AUDIO_BR, MAX_MB = 23, "fast", 128, 45
+CRF, PRESET, AUDIO_BR, MAX_MB = 20, "fast", 128, 45   # crf 20 — чётче картинка; потолок битрейта держит < 50 МБ
 HASHTAGS = "#cs2 #кс2 #counterstrike2 #кс2фишки #cs2tips"
 FALLBACK_TITLE = "ЭТО НУЖНО ЗНАТЬ В CS2"
 MIN_SCORE = 7                       # оценка «зрителя» ниже — не выкладываем
+INTRO_SKIP, OUTRO_SKIP = 15.0, 10.0 # первые 15 с видео (заставка канала) и последние 10 с (концовка) не берём
 WHISPER_MODEL = "base"              # base — быстро на процессоре; расшифровка нужна Gemini, для резки по фразам
                                     # и чтобы узнать язык речи
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
@@ -226,7 +227,7 @@ def ytdlp_opts(**extra) -> dict:
 _COOKIES_LOGGED = False
 
 
-def search_videos(state: dict, limit: int = 3) -> list[dict]:
+def search_videos(state: dict, limit: int = 5) -> list[dict]:
     """Видео про CS2, которых ещё не было. Популярные — выше, но с перемешиванием, чтобы каждый запуск
     приносил разное."""
     import yt_dlp
@@ -362,6 +363,23 @@ def transcript_text(segs: list[dict], a: float, b: float, shift: float = 0.0) ->
     return "\n".join(f"[{tc(s['start'] - shift)}] {s['text']}" for s in segs if s["end"] > a and s["start"] < b)
 
 
+def cover_boxes(raw) -> list[tuple[float, float, float, float]]:
+    """Прямоугольники от Gemini (доли кадра) → проверенные (x, y, w, h) с запасом 2 %. Мусор отбрасываем."""
+    out = []
+    for b in raw if isinstance(raw, list) else []:
+        if not isinstance(b, dict):
+            continue
+        x, y, w, h = (num(b.get(k), -1) for k in ("x", "y", "w", "h"))
+        if max(x, y, w, h) > 1.5:          # прислала в процентах или тысячных — приводим к долям
+            x, y, w, h = (v / (100 if max(x, y, w, h) <= 100 else 1000) for v in (x, y, w, h))
+        if min(x, y) < -0.05 or w <= 0.02 or h <= 0.02 or w * h > 0.35:
+            continue                       # кривые или слишком большие — такое не размываем
+        x, y = max(0.0, x - 0.02), max(0.0, y - 0.02)
+        w, h = min(1.0 - x, w + 0.04), min(1.0 - y, h + 0.04)
+        out.append((round(x, 3), round(y, 3), round(w, 3), round(h, 3)))
+    return out[:4]
+
+
 def snap(segs: list[dict], start: float, end: float) -> tuple[float, float]:
     """Двигает границы к началу/концу фраз, чтобы ролик не начинался и не обрывался на полуслове."""
     if not segs:
@@ -386,9 +404,9 @@ SCOUT = """Ты — монтажёр вирусных роликов про CS2 
 - мувик/фраг-мувик: самый сочный отрезок — фраги под музыку целиком, с началом и концом связки;
 - хайлайт/клатч/эйс/смешное/баг: есть завязка и развязка, ясно, что произошло;
 - обзор (обновление, карта, скин, операция): одна новость/мысль целиком, с объяснением.
-Не бери: приветствия, «подписывайтесь», рекламу, перечисление без объяснения, середину мысли без начала,
+Не бери: ЗАСТАВКУ/ИНТРО канала (логотип, анимация названия), приветствия, «подписывайтесь», рекламу, перечисление без объяснения, середину мысли без начала,
 куски с АНГЛИЙСКОЙ речью, куски, где говорит стример (чат, донаты, алерты стрима),
-куски, где В КАДРЕ ВЕБКА — лицо или руки человека (даже маленькое окошко в углу). Вебка портит ролик;
+куски, где ВЕБКА во весь экран или больше трети кадра (маленькое окошко вебки в углу — можно, его размоем);
 куски, где на экране ИЕРОГЛИФЫ (китайские, японские, корейские надписи) или аниме-вставки.
 Русская речь за кадром (ютубер рассказывает) — можно; без речи (игра, музыка) — можно.
 start — с начала фразы, где начинается мысль (никакой долгой раскачки), end — когда мысль договорена.
@@ -411,22 +429,36 @@ VERDICT = """Представь, что ты обычный человек: ли
   Если слышна английская речь или это стрим (чат, донаты, алерты) — clear=false.
 - webcam: true, если ХОТЯ БЫ НА СЕКУНДУ в кадре видна вебка — лицо, голова или руки человека (окошко в углу,
   камера во весь экран, руки на клавиатуре). Голос за кадром без лица — это не вебка (false).
+- cover: всё ПОСТОРОННЕЕ поверх игры, что стоит на одном месте весь ролик — окошко вебки, чат, донаты, плашки
+  стрима. Для каждого — прямоугольник в долях кадра от 0 до 1: x, y — левый верхний угол, w, h — ширина и высота
+  (вебка в правом нижнем углу ≈ x 0.75, y 0.7, w 0.25, h 0.3). Это место размоем, игра останется. Лучше с запасом.
+  Интерфейс самой игры (прицел, киллфид, радар, деньги) и монтаж автора — НЕ посторонние. Нет такого — [].
+- webcam_full: true, если вебка/лицо занимает больше трети кадра или прыгает по кадру — тогда размыть нельзя.
 - foreign_text: true, если хоть на секунду на экране ИЕРОГЛИФЫ (китайские, японские, корейские надписи) или
   аниме-вставки. Обычный интерфейс игры и английские слова в игре — не считаются (false).
 - score: 1–10 честно. 9–10 — переслал бы другу; 7–8 — хорошо, досмотрел; 5–6 — так себе; ≤4 — свайп.
-- trim_start, trim_end: сколько секунд отрезать в начале/конце, если там лишнее (0 — ничего).
+- trim_start, trim_end: сколько секунд отрезать в начале/конце, если там лишнее (0 — ничего). Если в начале
+  заставка/интро канала, логотип, «всем привет» — trim_start до её конца, ролик должен сразу цеплять.
 - punch_at: секунда от начала ролика, где ГЛАВНЫЙ момент (фраг, панчлайн, самый важный показ) — там будет
   наезд камеры. Нет такого момента — -1.
 - title: хук-заголовок на русском, 3–7 слов, ЗАГЛАВНЫМИ, живой сленг CS2, про суть ролика, чтобы захотелось
-  досмотреть («СМОК НА А ЗА 1 СЕКУНДУ», «90% ИГРОКОВ НЕ ЗНАЮТ ЭТО», «1 В 4 С ДИГЛА»). Без эмодзи и кавычек.
+  досмотреть. 1–3 самых цепляющих слова оберни в *звёздочки* — они будут ЖЁЛТЫМИ, остальные белыми:
+  «*ЛУЧШИЕ* МОМЕНТЫ В CS2 КОТОРЫЕ ПОВЕРГНУТ В *ШОК*», «*1 В 4* С ДИГЛА», «*90%* ИГРОКОВ НЕ ЗНАЮТ *ЭТО*».
+  Без эмодзи и кавычек.
 - description: 1–2 живых предложения для поста + хэштеги #cs2 #кс2 #counterstrike2 и 1–3 по теме."""
 
 VERDICT_SCHEMA = {"type": "object",
-                  "required": ["feeling", "liked", "would_finish", "clear", "webcam", "score", "trim_start",
+                  "required": ["feeling", "liked", "would_finish", "clear", "webcam", "cover", "webcam_full",
+                               "score", "trim_start",
                                "foreign_text", "trim_end", "punch_at", "title", "description"],
                   "properties": {"feeling": {"type": "string"}, "liked": {"type": "boolean"},
                                  "would_finish": {"type": "boolean"}, "clear": {"type": "boolean"},
                                  "webcam": {"type": "boolean"}, "foreign_text": {"type": "boolean"},
+                                 "webcam_full": {"type": "boolean"},
+                                 "cover": {"type": "array", "items": {
+                                     "type": "object", "required": ["x", "y", "w", "h"],
+                                     "properties": {"x": {"type": "number"}, "y": {"type": "number"},
+                                                    "w": {"type": "number"}, "h": {"type": "number"}}}},
                                  "score": {"type": "integer"}, "trim_start": {"type": "number"},
                                  "trim_end": {"type": "number"}, "punch_at": {"type": "number"},
                                  "title": {"type": "string"},
@@ -664,6 +696,49 @@ def wrap_title(text: str, font: str) -> tuple[list[str], int]:
     return lines, size
 
 
+YELLOW, WHITE = "&H00D7FF&", "&HFFFFFF&"   # цвета ASS пишутся как BGR: жёлтый #FFD700, белый
+
+
+def make_title_ass(title: str, font: str, out: Path) -> tuple[Path, list[str], int] | None:
+    """Заголовок в формате .ass: слова в *звёздочках* — жёлтые, остальные — белые (если звёздочек нет — жёлтые
+    первое и последнее слово и слова с цифрами). Перенос строк — wrap_title (меряем настоящим шрифтом)."""
+    from PIL import ImageFont
+    words, flags, inside = [], [], False
+    for tok in str(title or "").replace("*", " * ").split():
+        if tok == "*":
+            inside = not inside
+            continue
+        w = re.sub(r"\s+", "", ALLOWED.sub("", tok)).upper()
+        if w:
+            words.append(w)
+            flags.append(inside)
+    if not words:
+        return None
+    if not any(flags):
+        flags = [i in (0, len(words) - 1) or bool(re.search(r"\d", w)) for i, w in enumerate(words)]
+    lines, size = wrap_title(" ".join(words), font)
+    k, parts = 0, []
+    for line in lines:
+        cur = []
+        for w in line.split(" "):
+            yellow = flags[k] if k < len(flags) else False
+            cur.append(f"{{\\c{YELLOW if yellow else WHITE}}}{w.replace('{', '').replace('}', '')}")
+            k += 1
+        parts.append(" ".join(cur))
+    family = ImageFont.truetype(_font_file(font), 20).getname()[0]
+    pop = "{\\fad(250,0)\\fscx115\\fscy115\\t(0,300,\\fscx100\\fscy100)}"   # плавно и чуть «выпрыгивает»
+    out.write_text(
+        "[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n\n"
+        "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
+        "MarginL, MarginR, MarginV, Encoding\n"
+        f"Style: T,{family},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,0,0,0,0,100,100,1,0,1,7,4,8,"
+        f"40,40,{TITLE_Y},1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+        f"Dialogue: 0,0:00:00.00,9:00:00.00,T,,0,0,0,,{pop}" + "\\N".join(parts) + "\n", encoding="utf-8")
+    return out, lines, size
+
+
 def make_subs(segs: list[dict], st: float, en: float, font: str, out: Path) -> Path | None:
     """Субтитры .ass по словам Whisper: по 2–4 слова, крупно, белым с обводкой, под видео.
     В TikTok многие смотрят без звука — без субтитров суть гайда теряется."""
@@ -713,14 +788,22 @@ def find_banner() -> Path | None:
 
 
 def render(source: Path, start: float, dur: float, title: str, out: Path, banner_position: str,
-           subs: Path | None = None, credit: str = "", punch: float | None = None, crf: int = CRF) -> Path:
+           subs: Path | None = None, credit: str = "", punch: float | None = None,
+           cover: list | None = None, crf: int = CRF) -> Path:
     """Монтаж одной командой ffmpeg: фон (растянут + boxblur + затемнение) + видео 1080×608 по центру со вспышкой
     на старте и наездом на главный момент (punch — секунда от начала клипа) → заголовок (проявляется) → полоска
     прогресса → баннер (стоп-кадр посередине) → затухание в конце → loudnorm → x264/aac, файл < 50 МБ."""
     src = probe(source)
     font = font_path()
     inputs = ["-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(source)]
-    fc = [f"[0:v]fps={FPS},split=2[s1][s2]",
+    # посторонние блоки поверх игры (вебка, чат) размываем: вырезаем участок, сильно размываем, кладём на место
+    fc = [f"[0:v]fps={FPS}[c0]"]
+    for i, (x, y, w, h) in enumerate(cover or []):
+        fc += [f"[c{i}]split=2[cm{i}][cc{i}]",
+               f"[cc{i}]crop=w=iw*{w}:h=ih*{h}:x=iw*{x}:y=ih*{y},"
+               f"boxblur=luma_radius='min(w,h)/5':luma_power=3:chroma_radius='min(cw,ch)/5':chroma_power=3[cb{i}]",
+               f"[cm{i}][cb{i}]overlay=x=main_w*{x}:y=main_h*{y}[c{i + 1}]"]
+    fc += [f"[c{len(cover or [])}]split=2[s1][s2]",
           f"[s1]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur={BLUR},"
           f"eq=brightness={DARKEN}[bg]",
           f"[s2]scale={FG_W}:{FG_H}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"
@@ -735,17 +818,16 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
         fc.append("[fg0]null[fg]")
     fc.append("[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]")
 
-    # заголовок (строки по центру) + мелкая подпись автора над видео; текст — из файлов, без экранирования
-    lines, size = wrap_title(title, font)
-    line_h = size + TITLE_GAP + 24
+    # заголовок: бело-жёлтый (ключевые слова жёлтые), обводка + тень, «выпрыгивает» в начале — файл .ass
+    fdir = Path(_font_file(font)).parent
+    fdir_s = fdir.relative_to(ROOT).as_posix() if fdir.is_relative_to(ROOT) else fdir.as_posix()
     draws = []
-    for i, line in enumerate(lines):
-        tf = TEMP / f"{out.stem}_t{i}.txt"
-        tf.write_text(line, encoding="utf-8")
-        draws.append(f"drawtext=fontfile={font}:textfile={tf.relative_to(ROOT).as_posix()}:fontsize={size}:"
-                     f"fontcolor=white:borderw=6:bordercolor=black:box=1:boxcolor=black@0.45:boxborderw=12:"
-                     f"x=(w-text_w)/2:y={TITLE_Y + i * line_h}"
-                     + (f":alpha='min(1,t/{TITLE_FADE})'" if TITLE_FADE else ""))
+    lines, size = [], TITLE_SIZE
+    tass = make_title_ass(title, font, TEMP / f"{out.stem}_title.ass")
+    if tass:
+        tpath, lines, size = tass
+        draws.append(f"ass={tpath.relative_to(ROOT).as_posix()}:fontsdir={fdir_s}")
+    line_h = int(size * 1.25)
     fg_top = (H - FG_H) // 2
     if credit:
         cf = TEMP / f"{out.stem}_credit.txt"
@@ -753,8 +835,6 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
         draws.append(f"drawtext=fontfile={font}:textfile={cf.relative_to(ROOT).as_posix()}:fontsize=30:"
                      f"fontcolor=white@0.85:borderw=3:bordercolor=black:x=(w-text_w)/2:y={fg_top - 46}")
     if subs:
-        fdir = Path(_font_file(font)).parent
-        fdir_s = fdir.relative_to(ROOT).as_posix() if fdir.is_relative_to(ROOT) else fdir.as_posix()
         draws.append(f"ass={subs.relative_to(ROOT).as_posix()}:fontsdir={fdir_s}")
     fc.append("[base]" + (",".join(draws) if draws else "null") + "[tt]")
     if PROGRESS_BAR:   # белая полоска под видео «выезжает» слева: к концу ролика — во всю ширину
@@ -822,7 +902,7 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
     mb = out.stat().st_size / 1024 / 1024
     if mb > 49 and crf < 35:
         log(f"   {mb:.1f} МБ — больше лимита Telegram, пережимаю")
-        return render(source, start, dur, title, out, banner_position, subs, credit, punch, crf + 5)
+        return render(source, start, dur, title, out, banner_position, subs, credit, punch, cover, crf + 5)
     log(f"   готово: {out.name} — {probe(out).duration:.1f} с, {mb:.1f} МБ"
         + (f", баннер {banner.name}" if banner else ", без баннера") + (", субтитры" if subs else ""))
     return out
@@ -905,7 +985,11 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         if len(chosen) >= need:
             break
         st, en = snap(segs, c["start"], c["end"])
-        en = min(en, st + hi + 5, dur_all)
+        if st < INTRO_SKIP:   # заставка канала (у Marmok и др.) — начинаем с первой фразы после неё
+            st = next((x["start"] for x in segs if x["start"] >= INTRO_SKIP), INTRO_SKIP)
+        en = min(en, st + hi + 5, dur_all - OUTRO_SKIP)
+        if en - st < lo * 0.7:
+            continue
         if any(st < x["end"] and x["start"] < en for x in chosen):
             continue
         try:
@@ -929,24 +1013,30 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             continue
         score = num(v.get("score"))
         cam, cjk = truthy(v.get("webcam")), truthy(v.get("foreign_text"))
+        cover = cover_boxes(v.get("cover"))
+        # вебку в углу размываем; во весь экран / прыгающую или без найденного места — кусок не берём
+        cam_bad = truthy(v.get("webcam_full")) or (cam and not cover)
         why = [w for w, bad in (("не понравилось", not truthy(v.get("liked"))),
                                 ("не досмотрел бы", not truthy(v.get("would_finish"))),
                                 ("непонятно / англ. речь / стрим", not truthy(v.get("clear"))),
-                                ("вебка", cam), ("иероглифы", cjk),
+                                ("вебка не размывается", cam_bad), ("иероглифы", cjk),
                                 (f"оценка ниже {MIN_SCORE}", score < MIN_SCORE)) if bad]
         ok = not why
         log(f"   {tc(st)}–{tc(en)} «{str(c.get('what', ''))[:60]}» → {score:.0f}/10 "
-            f"{'✅' if ok else '❌ ' + ', '.join(why)} «{str(v.get('feeling', ''))[:110]}»")
+            f"{'✅' if ok else '❌ ' + ', '.join(why)}{f' (размыть: {len(cover)})' if cover else ''} "
+            f"«{str(v.get('feeling', ''))[:110]}»")
         if not ok:
             continue
         st2 = st + max(0.0, min(num(v.get("trim_start")), 15))
         en2 = en - max(0.0, min(num(v.get("trim_end")), 15))
-        if v.get("trim_start") or v.get("trim_end"):
-            st2, en2 = snap(segs, st2, en2)
+        if num(v.get("trim_start")) > 0:   # после обрезки начинаем с ближайшей фразы ВПЕРЁД (не назад в заставку)
+            st2 = next((x["start"] - 0.2 for x in segs if x["start"] >= st2 - 0.2 and x["start"] < en2), st2)
+        if num(v.get("trim_end")) > 0:
+            en2 = max([x["end"] + 0.4 for x in segs if st2 < x["end"] <= en2 + 0.2] or [en2])
         if en2 - st2 >= lo * 0.7:
             pa = num(v.get("punch_at"), -1)
             punch = st + pa - st2 if pa >= 0 else None     # в секундах от начала уже обрезанного ролика
-            chosen.append({"start": st2, "end": en2, "punch": punch, "title": str(v.get("title") or FALLBACK_TITLE),
+            chosen.append({"start": st2, "end": en2, "punch": punch, "cover": cover, "title": str(v.get("title") or FALLBACK_TITLE),
                            "description": str(v.get("description") or ""), "feeling": str(v.get("feeling") or "")})
 
     made, used = 0, []
@@ -959,7 +1049,7 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             subs = make_subs(segs, c["start"], c["end"], font_path(), TEMP / f"clip{n}.ass") if SUBTITLES else None
             credit = f"автор: {channel}" if channel and CREDIT_ON_VIDEO else ""
             out = render(source, c["start"], dur, c["title"], OUTPUT / f"cs2_clip_{n:02d}.mp4", banner_position,
-                         subs, credit, c.get("punch"))
+                         subs, credit, c.get("punch"), c.get("cover"))
             desc = c["description"] or ""
             if "#cs2" not in desc:
                 desc = f"{desc}\n\n{HASHTAGS}".strip()
@@ -979,11 +1069,20 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
     return made, used
 
 
+def run_now_count() -> int:
+    """Служебный запуск (push файла .github/run-now): число роликов можно указать в нём строкой «count=2»."""
+    f = ROOT / ".github" / "run-now"
+    if os.getenv("GITHUB_EVENT_NAME") == "push" and f.exists():
+        m = re.search(r"count=(\d+)", f.read_text(encoding="utf-8", errors="replace"))
+        return int(m.group(1)) if m else 0
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="CS2-ролики с сутью из русских видео (Creative Commons) → Telegram")
     ap.add_argument("--url", default=os.getenv("VIDEO_URL", ""), help="ссылка; пусто — бот сам найдёт видео")
     ap.add_argument("--file", help="локальный файл вместо ссылки (для проверки)")
-    ap.add_argument("--count", type=int, default=int(os.getenv("CLIPS_COUNT") or 3))
+    ap.add_argument("--count", type=int, default=int(os.getenv("CLIPS_COUNT") or run_now_count() or 5))
     ap.add_argument("--duration", type=float, default=float(os.getenv("CLIP_DURATION") or 60),
                     help="максимальная длина клипа, с (30–90); минимальная — половина")
     ap.add_argument("--banner-position", choices=["center", "bottom", "top"],
