@@ -79,6 +79,7 @@ FALLBACK_TITLE = "ЭТО НУЖНО ЗНАТЬ В CS2"
 MIN_SCORE = 7                       # оценка «зрителя» ниже — не выкладываем
 COVER_OVERLAYS = False              # размывать вебку/чат вместо отказа (пользователь 05.12: лучше видео без вебки)
 WEBCAM_CHANNEL_LIMIT = 2            # канал, у которого вебка попалась столько раз, больше не берём
+MAX_PER_VIDEO = 3                   # не больше 3 роликов с одного видео — остальное из других (разнообразие)
 INTRO_SKIP, OUTRO_SKIP = 15.0, 10.0 # первые 15 с видео (заставка канала) и последние 10 с (концовка) не берём
 WHISPER_MODEL = "base"              # base — быстро на процессоре; расшифровка нужна Gemini, для резки по фразам
                                     # и чтобы узнать язык речи
@@ -97,6 +98,11 @@ SEARCH_QUERIES = [
     # лайфхаки и гайды
     "кс2 лайфхаки", "кс2 фишки", "cs2 гайд", "раскидка гранат cs2", "кс2 мувмент", "кс2 баги", "кс2 настройки",
     "как поднять эло кс2",
+    # ещё темы — чтобы новых видео хватало надолго
+    "кс2 приколы", "кс2 угар", "кс2 жиза", "кс2 рофл", "кс2 тролль", "кс2 читеры спалились", "кс2 топ моменты",
+    "кс2 история", "кс2 эксперимент", "кс2 мифы", "кс2 пасхалки", "кс2 скины обзор", "кс2 обновление что нового",
+    "кс2 нож", "кс2 awp", "кс2 дигл", "кс2 ваншот", "кс2 1 vs 5", "кс2 рандомы", "кс2 напарники", "кс2 премьер угар",
+    "cs2 insane plays", "cs2 movie", "cs2 1v5", "cs2 deagle highlights", "cs2 awp montage",
 ]
 BAD_WORDS = ["чит", "cheat", "hvh", "хвх", "wallhack", "aimbot", "софт", "standoff", "стандофф", "стендофф",
              "valorant", "валорант", "fortnite", "roblox", "minecraft", "кейс", "case opening", "открыт",
@@ -230,7 +236,7 @@ def ytdlp_opts(**extra) -> dict:
 _COOKIES_LOGGED = False
 
 
-def search_videos(state: dict, limit: int = 5) -> list[dict]:
+def search_videos(state: dict, limit: int = 6) -> list[dict]:
     """Видео про CS2, которых ещё не было. Популярные — выше, но с перемешиванием, чтобы каждый запуск
     приносил разное."""
     import yt_dlp
@@ -1056,7 +1062,7 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         n = done + made + 1
         try:
             dur = c["end"] - c["start"]
-            log(f"Клип {n}: {tc(c['start'])}–{tc(c['end'])} ({dur:.0f} с), «{c['title']}»")
+            log(f"Клип {n}: {tc(c['start'])}–{tc(c['end'])} ({dur:.0f} с), «{c['title'].replace('*', '')}»")
             subs = make_subs(segs, c["start"], c["end"], font_path(), TEMP / f"clip{n}.ass") if SUBTITLES else None
             credit = f"автор: {channel}" if channel and CREDIT_ON_VIDEO else ""
             out = render(source, c["start"], dur, c["title"], OUTPUT / f"cs2_clip_{n:02d}.mp4", banner_position,
@@ -1065,7 +1071,7 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             if "#cs2" not in desc:
                 desc = f"{desc}\n\n{HASHTAGS}".strip()
             author = f"\n\nавтор: {channel}" if channel and CREDIT_IN_CAPTION else ""
-            caption = f"{c['title']}\n\n{desc}{author}"
+            caption = f"{c['title'].replace('*', '')}\n\n{desc}{author}"   # звёздочки — только для цвета на видео
             note = f"\n\n🔗 исходник: {src['url']}"   # только для тебя, в пост не копировать
             note += f"\n\n💬 ИИ как зритель: {c['feeling']}" if c.get("feeling") else ""
             (OUTPUT / f"cs2_clip_{n:02d}.txt").write_text(caption + note + "\n", encoding="utf-8")
@@ -1173,7 +1179,8 @@ def main() -> int:
             source, info = (Path(s["url"]), {}) if a.file else download(s["url"])
             s["channel"] = s.get("channel") or info.get("channel") or info.get("uploader") or ""
             log(f"   {probe(source).duration / 60:.1f} мин, автор: {s['channel'] or '—'}")
-            made, used = make_clips(s, source, ai, count - done, lo, hi, a.banner_position, send, done, failed)
+            made, used = make_clips(s, source, ai, min(count - done, MAX_PER_VIDEO), lo, hi, a.banner_position,
+                                    send, done, failed)
             done += made
         except SkipVideo as e:
             log(f"   пропуск: {e}")
