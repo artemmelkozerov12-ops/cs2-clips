@@ -76,7 +76,7 @@ LOUDNORM = "I=-14:TP=-1.5:LRA=11"
 CRF, PRESET, AUDIO_BR, MAX_MB = 20, "fast", 128, 45   # crf 20 — чётче картинка; потолок битрейта держит < 50 МБ
 HASHTAGS = "#cs2 #кс2 #counterstrike2 #кс2фишки #cs2tips"
 FALLBACK_TITLE = "ЭТО НУЖНО ЗНАТЬ В CS2"
-MIN_SCORE = 8                       # средняя оценка панели ниже — не выкладываем (пользователь: меньше, но качественно)
+MIN_SCORE = 7.5                     # средняя оценка фокус-группы ниже — не выкладываем (8 — слишком строго: 0 из 2)
 MIN_FINISH = 3                      # сколько из 4 зрителей панели должны досмотреть до конца
 COVER_OVERLAYS = False              # размывать вебку/чат вместо отказа (пользователь 05.12: лучше видео без вебки)
 WEBCAM_CHANNEL_LIMIT = 2            # канал, у которого вебка попалась столько раз, больше не берём
@@ -1146,7 +1146,7 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
                                 (f"досмотрели бы {finished} из {len(panel) or 4}", finished < need_finish),
                                 ("непонятно / англ. речь / стрим", not truthy(v.get("clear"))),
                                 ("вебка", cam_bad), ("иероглифы", cjk),
-                                (f"оценка ниже {MIN_SCORE}", score < MIN_SCORE)) if bad]
+                                (f"оценка ниже {MIN_SCORE:g}", score < MIN_SCORE)) if bad]
         ok = not why
         log(f"   {tc(st)}–{tc(en)} «{str(c.get('what', ''))[:60]}» → {score:.1f}/10 [{panel_txt}] "
             f"{'✅' if ok else '❌ ' + ', '.join(why)}{f' (размыть: {len(cover)})' if cover else ''} "
