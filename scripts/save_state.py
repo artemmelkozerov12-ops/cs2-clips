@@ -48,6 +48,7 @@ def main() -> int:
             if isinstance(a, dict) and isinstance(b, dict):
                 merged[k] = {**a, **{x: ({**a[x], **y} if isinstance(a.get(x), dict) and isinstance(y, dict) else y)
                                      for x, y in b.items()}}
+        merged["tg_offset"] = max(int(theirs.get("tg_offset", 0)), int(mine.get("tg_offset", 0)))  # не откатывать
         STATE.write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
         files = ["state.json"]
         if log is not None:

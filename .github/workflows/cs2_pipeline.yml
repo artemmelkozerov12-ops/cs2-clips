@@ -47,7 +47,9 @@ permissions:
 concurrency:
   # цикл — в своей очереди (один за раз); разовые запуски (кнопка, проба) — в своей, не ждут цикл
   group: ${{ (github.event_name == 'schedule' || inputs.loop == '1' || contains(github.event.head_commit.message, '[loop]')) && 'cs2-loop' || 'cs2-once' }}
-  cancel-in-progress: false
+  # служебный запуск (push) останавливает идущий цикл и сразу стартует новый — чтобы новая версия заработала сразу;
+  # будильник и самоперезапуск — ждут своей очереди
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   highlights:

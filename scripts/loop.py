@@ -7,8 +7,10 @@
   - перед тем как GitHub его остановит (лимит 6 часов), выходит — а workflow запускает следующий такой же цикл.
 Ночью цикл просто ждёт утра. Между пачками: свежая память из репозитория → пачка → журнал и память в репозиторий.
 """
+import copy
 import datetime
 import os
+import threading
 import subprocess
 import sys
 import time
@@ -92,6 +94,12 @@ def batch() -> None:
     subprocess.run(["git", "checkout", "origin/main", "--", "state.json"], cwd=ROOT)
     env = {**os.environ, "TIME_BUDGET_MIN": str(BATCH_MINUTES)}
     lines: list[str] = []
+    # пока идёт пачка (20–40 мин), кнопки «Выложено»/«Не зашло» ловит отдельный слушатель — отвечает сразу.
+    # У него своя копия памяти; после пачки его отметки переносим в свежую память и сохраняем.
+    fb_state = copy.deepcopy(P.load_state())
+    stop = threading.Event()
+    listener = threading.Thread(target=feedback.listen, args=(fb_state, BATCH_MINUTES * 60 * 3, stop), daemon=True)
+    listener.start()
     p = subprocess.Popen([sys.executable, "-u", "scripts/process_cs2.py"], cwd=ROOT, env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                          errors="replace")
@@ -101,10 +109,15 @@ def batch() -> None:
             full.write(line)
             lines.append(line)
     p.wait()
+    stop.set()
+    listener.join(timeout=40)
     say(f"пачка закончилась (код {p.returncode})")
     (ROOT / "logs").mkdir(exist_ok=True)
     (ROOT / "logs" / "last.log").write_text(redact("".join(lines)[-15000:]), encoding="utf-8")
     subprocess.run([sys.executable, "scripts/save_state.py"], cwd=ROOT)
+    state = fresh_state()
+    if feedback.merge(state, fb_state):     # отметки, пойманные во время пачки
+        push_state(state)
 
 
 def main() -> int:

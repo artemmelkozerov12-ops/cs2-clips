@@ -55,20 +55,50 @@ def say(text: str, reply_to: int = 0, force_reply: bool = False) -> int:
 
 
 def _clip_by_msg(state: dict, msg_id: int) -> str:
-    for cid, c in (state.get("clips") or {}).items():
-        if c.get("msg_id") == msg_id or msg_id in (c.get("ask_ids") or []):
-            return cid
+    for src in (state, P.load_state()):        # своя память, а если там нет — то, что пачка уже записала на диск
+        for cid, c in (src.get("clips") or {}).items():
+            if c.get("msg_id") == msg_id or msg_id in (c.get("ask_ids") or []):
+                if cid not in state.setdefault("clips", {}):
+                    state["clips"][cid] = dict(c)
+                return cid
     return ""
 
 
-def listen(state: dict, seconds: float) -> bool:
-    """Слушает Telegram `seconds` секунд (длинные опросы по 25 с). → True, если что-то поменялось в state."""
+FB_KEYS = ("posted_at", "tiktok", "bad", "bad_reason", "ask_ids")
+
+
+def merge(dst: dict, src: dict) -> bool:
+    """Переносит отметки (выложено, ссылка, «не зашло», причина) из памяти слушателя в свежую память."""
+    changed = False
+    for cid, c in (src.get("clips") or {}).items():
+        marks = {k: c[k] for k in FB_KEYS if k in c}
+        if marks:
+            d = dst.setdefault("clips", {}).setdefault(cid, {"title": c.get("title", "")})
+            for k, v in marks.items():
+                if d.get(k) != v:
+                    d[k] = v
+                    changed = True
+    if int(src.get("tg_offset", 0)) > int(dst.get("tg_offset", 0)):
+        dst["tg_offset"] = src["tg_offset"]
+        changed = True
+    if src.get("awaiting") != dst.get("awaiting"):
+        if src.get("awaiting"):
+            dst["awaiting"] = src["awaiting"]
+        else:
+            dst.pop("awaiting", None)
+        changed = True
+    return changed
+
+
+def listen(state: dict, seconds: float, stop=None) -> bool:
+    """Слушает Telegram `seconds` секунд (длинные опросы по 25 с) или пока не выставят `stop`.
+    → True, если что-то поменялось в state."""
     if not (os.getenv("TELEGRAM_BOT_TOKEN") and chat_id()):
         time.sleep(seconds)
         return False
     changed, end = False, time.time() + seconds
     clips = state.setdefault("clips", {})
-    while time.time() < end:
+    while time.time() < end and not (stop and stop.is_set()):
         res = api("getUpdates", offset=int(state.get("tg_offset", 0)), timeout=int(min(25, max(1, end - time.time()))),
                   allowed_updates=["message", "callback_query"])
         if not res.get("ok"):
@@ -94,8 +124,12 @@ def handle(state: dict, clips: dict, u: dict) -> None:
         if str((cb.get("message") or {}).get("chat", {}).get("id")) != chat_id():
             return
         kind, _, cid = str(cb.get("data") or "").partition(":")
+        if cid and cid not in clips:   # ролик из идущей сейчас пачки — в памяти его ещё нет: заводим заготовку
+            disk = (P.load_state().get("clips") or {}).get(cid)
+            clips[cid] = dict(disk) if disk else {"title": "этот ролик",
+                                                  "msg_id": (cb.get("message") or {}).get("message_id", 0)}
         c = clips.get(cid)
-        api("answerCallbackQuery", callback_query_id=cb["id"], text="Принято" if c else "Этот ролик я уже не помню")
+        api("answerCallbackQuery", callback_query_id=cb["id"], text="Принято" if c else "Не понял кнопку")
         if not c:
             return
         if kind == "posted":
