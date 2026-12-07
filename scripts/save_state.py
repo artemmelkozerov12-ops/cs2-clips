@@ -42,8 +42,12 @@ def main() -> int:
         git("fetch", "-q", "origin", "main")
         git("reset", "-q", "--hard", "origin/main")          # свежая версия репозитория
         theirs = read_json(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"videos": {}}
-        merged = {**theirs, **{k: v for k, v in mine.items() if k != "videos"}}
-        merged["videos"] = {**theirs["videos"], **mine["videos"]}   # оба списка видео целиком
+        merged = {**theirs, **mine}
+        for k in set(theirs) | set(mine):     # словари (видео, ролики, каналы с вебкой) — складываем по ключам
+            a, b = theirs.get(k), mine.get(k)
+            if isinstance(a, dict) and isinstance(b, dict):
+                merged[k] = {**a, **{x: ({**a[x], **y} if isinstance(a.get(x), dict) and isinstance(y, dict) else y)
+                                     for x, y in b.items()}}
         STATE.write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
         files = ["state.json"]
         if log is not None:

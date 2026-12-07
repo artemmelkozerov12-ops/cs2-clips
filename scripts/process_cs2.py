@@ -76,7 +76,8 @@ LOUDNORM = "I=-14:TP=-1.5:LRA=11"
 CRF, PRESET, AUDIO_BR, MAX_MB = 20, "fast", 128, 45   # crf 20 — чётче картинка; потолок битрейта держит < 50 МБ
 HASHTAGS = "#cs2 #кс2 #counterstrike2 #кс2фишки #cs2tips"
 FALLBACK_TITLE = "ЭТО НУЖНО ЗНАТЬ В CS2"
-MIN_SCORE = 7                       # оценка «зрителя» ниже — не выкладываем
+MIN_SCORE = 8                       # средняя оценка панели ниже — не выкладываем (пользователь: меньше, но качественно)
+MIN_FINISH = 3                      # сколько из 4 зрителей панели должны досмотреть до конца
 COVER_OVERLAYS = False              # размывать вебку/чат вместо отказа (пользователь 05.12: лучше видео без вебки)
 WEBCAM_CHANNEL_LIMIT = 2            # канал, у которого вебка попалась столько раз, больше не берём
 MAX_PER_VIDEO = 3                   # не больше 3 роликов с одного видео — остальное из других (разнообразие)
@@ -431,50 +432,63 @@ SCOUT_SCHEMA = {"type": "object", "required": ["segments"], "properties": {"segm
                    "what": {"type": "string"}, "hook": {"type": "string"}, "why_watch": {"type": "string"},
                    "score": {"type": "integer"}}}}}}
 
-VERDICT = """Представь, что ты обычный человек: листаешь русский TikTok, играешь в CS2, тебе 16–25 лет. Тебе
-попался этот ролик (видео со звуком; ниже его расшифровка). Посмотри его честно, как живой зритель, а не как робот.
-- feeling: 1–2 фразы от первого лица, по-человечески: зашло или нет и ПОЧЕМУ («прикольная фишка, не знал»,
-  «скучно, он долго мямлит», «непонятно, о чём речь», «вау, вот это прострел»).
-- liked: понравился ли тебе ролик.
-- would_finish: досмотрел бы до конца, а не свайпнул на 3-й секунде.
+VERDICT = """Ты — фокус-группа из 4 зрителей русского TikTok. Вам попался этот ролик про CS2 (видео со звуком;
+ниже расшифровка). Каждый смотрит честно, как живой человек, и решает, досмотрел бы он до конца или свайпнул:
+  1) «Школьник» — 14–16 лет, играет в CS2 каждый день, любит угар, мемы, жёсткие фраги;
+  2) «Фанат про-сцены» — 18–25, смотрит турниры, ценит скилл, клатчи, фишки и пользу;
+  3) «Казуал» — 20–30, играет пару раз в неделю после работы, ему нужно понятно и быстро;
+  4) «Девушка, которая не играет» — смотрит, если смешно или эмоционально, игровые термины ей непонятны.
+Цель — ролик, который наберёт МАКСИМУМ просмотров: цепляет в первые 2 секунды и держит до конца.
+- panel: для каждого из 4 — who (кто), score 1–10 (строго: 9–10 переслал бы другу, 7–8 досмотрел, ≤6 свайп),
+  finish (досмотрел бы до конца), comment (1 фраза от первого лица: что зацепило или почему свайпнул).
+- feeling: общий вывод группы одной-двумя фразами по-человечески («угар, все досмотрели», «скучно, мямлит»).
+- liked: понравился ли ролик большинству.
+- would_finish: досмотрело бы большинство.
 - clear: понятно ли без остального видео (нет «как я говорил выше», не обрывается на середине мысли).
   Если слышна английская речь или это стрим (чат, донаты, алерты) — clear=false.
 - webcam: true, если ХОТЯ БЫ НА СЕКУНДУ в кадре видна вебка — лицо, голова или руки человека (окошко в углу,
   камера во весь экран, руки на клавиатуре). Голос за кадром без лица — это не вебка (false).
-- cover: всё ПОСТОРОННЕЕ поверх игры, что стоит на одном месте весь ролик — окошко вебки, чат, донаты, плашки
-  стрима. Для каждого — прямоугольник в долях кадра от 0 до 1: x, y — левый верхний угол, w, h — ширина и высота
-  (вебка в правом нижнем углу ≈ x 0.75, y 0.7, w 0.25, h 0.3). Это место размоем, игра останется. Лучше с запасом.
-  Интерфейс самой игры (прицел, киллфид, радар, деньги) и монтаж автора — НЕ посторонние. Нет такого — [].
-- webcam_full: true, если вебка/лицо занимает больше трети кадра или прыгает по кадру — тогда размыть нельзя.
 - foreign_text: true, если хоть на секунду на экране ИЕРОГЛИФЫ (китайские, японские, корейские надписи) или
   аниме-вставки. Обычный интерфейс игры и английские слова в игре — не считаются (false).
-- score: 1–10 честно. 9–10 — переслал бы другу; 7–8 — хорошо, досмотрел; 5–6 — так себе; ≤4 — свайп.
+- score: средняя оценка группы 1–10.
 - trim_start, trim_end: сколько секунд отрезать в начале/конце, если там лишнее (0 — ничего). Если в начале
   заставка/интро канала, логотип, «всем привет» — trim_start до её конца, ролик должен сразу цеплять.
 - punch_at: секунда от начала ролика, где ГЛАВНЫЙ момент (фраг, панчлайн, самый важный показ) — там будет
-  наезд камеры. Нет такого момента — -1.
+  плавный зум. Нет такого момента — -1.
+- callouts: 1–2 короткие надписи поверх ролика в сильные моменты, чтобы удержать внимание: at — секунда от
+  начала ролика, text — 1–3 слова ЗАГЛАВНЫМИ («КАК?!», «ЖЕСТЬ», «СМОТРИ СЮДА», «1 ПАТРОН», «ЭЙС»). Не повторяй
+  заголовок. Нет хороших моментов — [].
 - title: хук-заголовок на русском, 3–7 слов, ЗАГЛАВНЫМИ, живой сленг CS2, про суть ролика, чтобы захотелось
   досмотреть. 1–3 самых цепляющих слова оберни в *звёздочки* — они будут ЖЁЛТЫМИ, остальные белыми:
   «*ЛУЧШИЕ* МОМЕНТЫ В CS2 КОТОРЫЕ ПОВЕРГНУТ В *ШОК*», «*1 В 4* С ДИГЛА», «*90%* ИГРОКОВ НЕ ЗНАЮТ *ЭТО*».
   Без эмодзи и кавычек.
-- description: 1–2 живых предложения для поста + хэштеги #cs2 #кс2 #counterstrike2 и 1–3 по теме."""
+- description: 1–2 живых предложения для поста + хэштеги #cs2 #кс2 #counterstrike2 и 1–3 по теме.
+{taste}"""
 
 VERDICT_SCHEMA = {"type": "object",
-                  "required": ["feeling", "liked", "would_finish", "clear", "webcam", "cover", "webcam_full",
-                               "score", "trim_start",
-                               "foreign_text", "trim_end", "punch_at", "title", "description"],
-                  "properties": {"feeling": {"type": "string"}, "liked": {"type": "boolean"},
-                                 "would_finish": {"type": "boolean"}, "clear": {"type": "boolean"},
-                                 "webcam": {"type": "boolean"}, "foreign_text": {"type": "boolean"},
-                                 "webcam_full": {"type": "boolean"},
-                                 "cover": {"type": "array", "items": {
-                                     "type": "object", "required": ["x", "y", "w", "h"],
-                                     "properties": {"x": {"type": "number"}, "y": {"type": "number"},
-                                                    "w": {"type": "number"}, "h": {"type": "number"}}}},
-                                 "score": {"type": "integer"}, "trim_start": {"type": "number"},
-                                 "trim_end": {"type": "number"}, "punch_at": {"type": "number"},
-                                 "title": {"type": "string"},
-                                 "description": {"type": "string"}}}
+                  "required": ["panel", "feeling", "liked", "would_finish", "clear", "webcam", "foreign_text",
+                               "score", "trim_start", "trim_end", "punch_at", "callouts", "title", "description"],
+                  "properties": {
+                      "panel": {"type": "array", "items": {
+                          "type": "object", "required": ["who", "score", "finish", "comment"],
+                          "properties": {"who": {"type": "string"}, "score": {"type": "integer"},
+                                         "finish": {"type": "boolean"}, "comment": {"type": "string"}}}},
+                      "feeling": {"type": "string"}, "liked": {"type": "boolean"},
+                      "would_finish": {"type": "boolean"}, "clear": {"type": "boolean"},
+                      "webcam": {"type": "boolean"}, "foreign_text": {"type": "boolean"},
+                      "score": {"type": "integer"}, "trim_start": {"type": "number"}, "trim_end": {"type": "number"},
+                      "punch_at": {"type": "number"},
+                      "callouts": {"type": "array", "items": {
+                          "type": "object", "required": ["at", "text"],
+                          "properties": {"at": {"type": "number"}, "text": {"type": "string"}}}},
+                      "title": {"type": "string"}, "description": {"type": "string"}}}
+
+TASTE = ""   # правила «что заходит у этого автора» — выучены по статистике TikTok и оценкам (feedback.learn)
+
+
+def taste_block() -> str:
+    return (f"\nЧТО ЗАХОДИТ У ЭТОГО АВТОРА (выучено по его просмотрам в TikTok и отзывам — учитывай строго):\n{TASTE}"
+            if TASTE else "")
 
 
 def proxy(source: Path, start: float, dur: float, out: Path, height: int = 360, fps: int = 2) -> Path:
@@ -615,7 +629,7 @@ def scout(ai: AI, source: Path, segs: list[dict], dur_all: float, lo: float, hi:
             break
         text = f"Расшифровка речи:\n{transcript_text(segs, a, b, a) or '(речи нет)'}"
         vid = proxy(source, a, b - a, TEMP / f"scout{k}.mp4") if ai.gemini else None
-        d = ai.ask(SCOUT.format(n=max(3, need), lo=lo, hi=hi), SCOUT_SCHEMA, text, vid, low_res=True)
+        d = ai.ask(SCOUT.format(n=max(3, need), lo=lo, hi=hi) + taste_block(), SCOUT_SCHEMA, text, vid, low_res=True)
         if not d:
             log(f"   разведка {tc(a)}–{tc(b)}: ИИ не ответил")
             continue
@@ -642,7 +656,7 @@ def verdict(ai: AI, source: Path, segs: list[dict], st: float, en: float, tag: s
     """«Человеческий фактор»: ИИ смотрит сам ролик как обычный зритель и честно говорит, зашло ли и почему."""
     text = f"Расшифровка ролика:\n{transcript_text(segs, st, en, st) or '(речи нет)'}"
     vid = proxy(source, st, en - st, TEMP / f"{tag}.mp4", height=480, fps=5) if ai.gemini else None
-    return ai.ask(VERDICT, VERDICT_SCHEMA, text, vid)
+    return ai.ask(VERDICT.replace("{taste}", taste_block()), VERDICT_SCHEMA, text, vid)
 
 
 # ───────────────────────────── 5. монтаж ─────────────────────────────
@@ -711,7 +725,25 @@ def wrap_title(text: str, font: str) -> tuple[list[str], int]:
 YELLOW, WHITE = "&H00D7FF&", "&HFFFFFF&"   # цвета ASS пишутся как BGR: жёлтый #FFD700, белый
 
 
-def make_title_ass(title: str, font: str, out: Path) -> tuple[Path, list[str], int] | None:
+CALLOUT_SIZE, CALLOUT_Y, CALLOUT_LEN = 96, 1360, 1.6   # надписи по ходу ролика: размер, высота (под видео), длина
+
+
+def ass_time(t: float) -> str:
+    t = max(0.0, t)
+    return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
+
+
+def callout_line(t: float, text: str) -> str:
+    """Надпись «КАК?!» в момент t: под видео, жёлтая, «выпрыгивает» и гаснет."""
+    w = re.sub(r"\s+", " ", ALLOWED.sub("", text)).strip().upper()
+    if not w:
+        return ""
+    fx = "{\\an5\\pos(540," + str(CALLOUT_Y) + ")\\fad(120,250)\\fscx135\\fscy135\\t(0,180,\\fscx100\\fscy100)}"
+    return f"Dialogue: 1,{ass_time(t)},{ass_time(t + CALLOUT_LEN)},C,,0,0,0,,{fx}{w}\n"
+
+
+def make_title_ass(title: str, font: str, out: Path,
+                   callouts: list | None = None) -> tuple[Path, list[str], int] | None:
     """Заголовок в формате .ass: слова в *звёздочках* — жёлтые, остальные — белые (если звёздочек нет — жёлтые
     первое и последнее слово и слова с цифрами). Перенос строк — wrap_title (меряем настоящим шрифтом)."""
     from PIL import ImageFont
@@ -745,9 +777,12 @@ def make_title_ass(title: str, font: str, out: Path) -> tuple[Path, list[str], i
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
         "MarginL, MarginR, MarginV, Encoding\n"
         f"Style: T,{family},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,0,0,0,0,100,100,1,0,1,7,4,8,"
-        f"40,40,{TITLE_Y},1\n\n"
+        f"40,40,{TITLE_Y},1\n"
+        f"Style: C,{family},{CALLOUT_SIZE},{YELLOW},&H00FFFFFF,&H00000000,&H78000000,0,0,0,0,100,100,2,0,1,8,4,5,"
+        f"40,40,0,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-        f"Dialogue: 0,0:00:00.00,9:00:00.00,T,,0,0,0,,{pop}" + "\\N".join(parts) + "\n", encoding="utf-8")
+        f"Dialogue: 0,0:00:00.00,9:00:00.00,T,,0,0,0,,{pop}" + "\\N".join(parts) + "\n"
+        + "".join(callout_line(t, txt) for t, txt in (callouts or [])), encoding="utf-8")
     return out, lines, size
 
 
@@ -801,7 +836,7 @@ def find_banner() -> Path | None:
 
 def render(source: Path, start: float, dur: float, title: str, out: Path, banner_position: str,
            subs: Path | None = None, credit: str = "", punch: float | None = None,
-           cover: list | None = None, crf: int = CRF) -> Path:
+           cover: list | None = None, callouts: list | None = None, crf: int = CRF) -> Path:
     """Монтаж одной командой ffmpeg: фон (растянут + boxblur + затемнение) + видео 1080×608 по центру со вспышкой
     на старте и наездом на главный момент (punch — секунда от начала клипа) → заголовок (проявляется) → полоска
     прогресса → баннер (стоп-кадр посередине) → затухание в конце → loudnorm → x264/aac, файл < 50 МБ."""
@@ -838,7 +873,7 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
     fdir_s = fdir.relative_to(ROOT).as_posix() if fdir.is_relative_to(ROOT) else fdir.as_posix()
     draws = []
     lines, size = [], TITLE_SIZE
-    tass = make_title_ass(title, font, TEMP / f"{out.stem}_title.ass")
+    tass = make_title_ass(title, font, TEMP / f"{out.stem}_title.ass", callouts)
     if tass:
         tpath, lines, size = tass
         draws.append(f"ass={tpath.relative_to(ROOT).as_posix()}:fontsdir={fdir_s}")
@@ -917,7 +952,7 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
     mb = out.stat().st_size / 1024 / 1024
     if mb > 49 and crf < 35:
         log(f"   {mb:.1f} МБ — больше лимита Telegram, пережимаю")
-        return render(source, start, dur, title, out, banner_position, subs, credit, punch, cover, crf + 5)
+        return render(source, start, dur, title, out, banner_position, subs, credit, punch, cover, callouts, crf + 5)
     log(f"   готово: {out.name} — {probe(out).duration:.1f} с, {mb:.1f} МБ"
         + (f", баннер {banner.name}" if banner else ", без баннера") + (", субтитры" if subs else ""))
     return out
@@ -925,7 +960,7 @@ def render(source: Path, start: float, dur: float, title: str, out: Path, banner
 
 # ───────────────────────────── 6. Telegram ─────────────────────────────
 
-def tg(method: str, data: dict, video: Path | None = None) -> dict:
+def tg(method: str, data: dict, video: Path | None = None, field: str = "video", mime: str = "video/mp4") -> dict:
     """Запрос к Telegram Bot API, 3 попытки; на 429 ждём столько, сколько просит Telegram."""
     url = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/{method}"
     last = ""
@@ -933,7 +968,7 @@ def tg(method: str, data: dict, video: Path | None = None) -> dict:
         try:
             if video:
                 with open(video, "rb") as f:
-                    r = requests.post(url, data=data, files={"video": (video.name, f, "video/mp4")}, timeout=600)
+                    r = requests.post(url, data=data, files={field: (video.name, f, mime)}, timeout=600)
             else:
                 r = requests.post(url, data=data, timeout=60)
             j = r.json()
@@ -957,11 +992,74 @@ def tg(method: str, data: dict, video: Path | None = None) -> dict:
     raise RuntimeError(redact(f"Telegram {method}: {last}"))
 
 
-def send_video(path: Path, caption: str) -> None:
+def send_video(path: Path, caption: str, cid: str = "") -> int:
+    """Ролик в Telegram; под ним кнопки «✅ Выложено» / «👎 Не зашло» (их ловит scripts/feedback.py). → id сообщения."""
     p = probe(path)
-    tg("sendVideo", {"chat_id": os.environ["TELEGRAM_ADMIN_ID"], "caption": caption[:1024],
-                     "supports_streaming": "true", "width": p.width or W, "height": p.height or H,
-                     "duration": int(round(p.duration))}, video=path)
+    data = {"chat_id": os.environ["TELEGRAM_ADMIN_ID"], "caption": caption[:1024], "supports_streaming": "true",
+            "width": p.width or W, "height": p.height or H, "duration": int(round(p.duration))}
+    if cid:
+        data["reply_markup"] = json.dumps({"inline_keyboard": [[
+            {"text": "✅ Выложено", "callback_data": f"posted:{cid}"},
+            {"text": "👎 Не зашло", "callback_data": f"bad:{cid}"}]]})
+    return int(tg("sendVideo", data, video=path)["result"]["message_id"])
+
+
+def send_document(path: Path, caption: str, reply_to: int = 0) -> None:
+    data = {"chat_id": os.environ["TELEGRAM_ADMIN_ID"], "caption": caption[:1024]}
+    if reply_to:
+        data["reply_to_message_id"] = reply_to
+    tg("sendDocument", data, video=path, field="document", mime="application/x-subrip")
+
+
+def clip_id(src_id: str, start: float) -> str:
+    """Короткий id ролика для кнопок Telegram (callback_data — не длиннее 64 байт)."""
+    return f"{re.sub(r'[^A-Za-z0-9_-]', '', src_id)[:24]}_{int(start)}"
+
+
+def make_srt(segs: list[dict], st: float, en: float, out: Path) -> Path | None:
+    """Субтитры .srt с таймкодами ГОТОВОГО ролика (после середины — сдвиг на длину баннера-стоп-кадра).
+    Открываются в любом редакторе (CapCut, Блокнот), можно править текст и время."""
+    words = [w for s in segs for w in s.get("words") or [] if w[1] > st and w[0] < en and w[2]]
+    if not words:
+        return None
+    dur = en - st
+    shift_at, shift = dur + 1, 0.0
+    banner = find_banner()
+    if banner and BANNER_MODE == "freeze":
+        shift_at = round(dur / 2, 3)
+        shift = BANNER_PNG_SECONDS if banner.suffix == ".png" else probe(banner).duration
+
+    def t_out(t: float) -> float:
+        t = max(0.0, t - st)
+        return t + shift if t >= shift_at else t
+
+    def srt_time(t: float) -> str:
+        ms = int(round(t * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+    cues, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= 6 or (len(cur) >= 2 and re.search(r"[.!?…]$", w[2])) or cur[-1][1] - cur[0][0] > 3.0:
+            cues.append(cur)
+            cur = []
+    if cur:
+        cues.append(cur)
+    lines = []
+    for i, c in enumerate(cues, 1):
+        raw_a, raw_b = c[0][0] - st, min(c[-1][1] + 0.2, en) - st
+        if raw_a < shift_at < raw_b:          # фраза идёт через стоп-кадр с баннером — обрываем на его начале
+            raw_b = shift_at
+        if i < len(cues):                     # строка кончается не позже начала следующей
+            raw_b = min(raw_b, cues[i][0][0] - st)
+        a = raw_a + (shift if raw_a >= shift_at else 0.0)
+        b = raw_b + (shift if raw_b > shift_at else 0.0)
+        if b <= a:
+            b = a + 0.5
+        text = " ".join(x[2] for x in c).strip()
+        lines.append(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{text}\n")
+    out.write_text("\n".join(lines), encoding="utf-8")
+    return out
 
 
 def notify(text: str) -> None:
@@ -1029,7 +1127,15 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         if not v:
             log(f"   {tc(st)}: ИИ не ответил — пропуск")
             continue
-        score = num(v.get("score"))
+        panel = [x for x in (v.get("panel") or []) if isinstance(x, dict)]
+        if len(panel) >= 3:   # фокус-группа: средняя оценка и сколько досмотрели бы
+            score = sum(num(x.get("score")) for x in panel) / len(panel)
+            finished = sum(truthy(x.get("finish")) for x in panel)
+            need_finish = min(MIN_FINISH, len(panel) - 1)
+        else:                 # ответ без панели (запасная модель) — по общей оценке
+            score, finished, need_finish = num(v.get("score")), (4 if truthy(v.get("would_finish")) else 0), 1
+        panel_txt = " ".join(f"{str(x.get('who', '?'))[:1].upper()} {num(x.get('score')):.0f}"
+                             f"{'✓' if truthy(x.get('finish')) else '✗'}" for x in panel)
         cam, cjk = truthy(v.get("webcam")), truthy(v.get("foreign_text"))
         cover = cover_boxes(v.get("cover")) if COVER_OVERLAYS else []
         # вебка в кадре — кусок не берём (размытие выглядит как «скопированное»; COVER_OVERLAYS=False)
@@ -1037,12 +1143,12 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         if cam:
             webcam_seen.append(1)
         why = [w for w, bad in (("не понравилось", not truthy(v.get("liked"))),
-                                ("не досмотрел бы", not truthy(v.get("would_finish"))),
+                                (f"досмотрели бы {finished} из {len(panel) or 4}", finished < need_finish),
                                 ("непонятно / англ. речь / стрим", not truthy(v.get("clear"))),
                                 ("вебка", cam_bad), ("иероглифы", cjk),
                                 (f"оценка ниже {MIN_SCORE}", score < MIN_SCORE)) if bad]
         ok = not why
-        log(f"   {tc(st)}–{tc(en)} «{str(c.get('what', ''))[:60]}» → {score:.0f}/10 "
+        log(f"   {tc(st)}–{tc(en)} «{str(c.get('what', ''))[:60]}» → {score:.1f}/10 [{panel_txt}] "
             f"{'✅' if ok else '❌ ' + ', '.join(why)}{f' (размыть: {len(cover)})' if cover else ''} "
             f"«{str(v.get('feeling', ''))[:110]}»")
         if cam and len(webcam_seen) >= 2:   # у видео вебка почти везде — не тратим лимит Gemini, берём следующее
@@ -1059,7 +1165,12 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
         if en2 - st2 >= lo * 0.7:
             pa = num(v.get("punch_at"), -1)
             punch = st + pa - st2 if pa >= 0 else None     # в секундах от начала уже обрезанного ролика
-            chosen.append({"start": st2, "end": en2, "punch": punch, "cover": cover, "title": str(v.get("title") or FALLBACK_TITLE),
+            shift = st2 - st   # надписи — в секундах от начала уже обрезанного ролика
+            callouts = [(num(x.get("at"), -1) - shift, str(x.get("text") or "")[:24])
+                        for x in (v.get("callouts") or []) if isinstance(x, dict)][:2]
+            chosen.append({"start": st2, "end": en2, "punch": punch, "cover": cover, "score": round(score, 1),
+                           "panel": panel, "callouts": [x for x in callouts if 0.5 <= x[0] <= en2 - st2 - 1.5 and x[1]],
+                           "what": str(c.get("what", ""))[:120], "kind": str(c.get("kind", ""))[:30], "title": str(v.get("title") or FALLBACK_TITLE),
                            "description": str(v.get("description") or ""), "feeling": str(v.get("feeling") or "")})
 
     made, used = 0, []
@@ -1072,7 +1183,7 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             subs = make_subs(segs, c["start"], c["end"], font_path(), TEMP / f"clip{n}.ass") if SUBTITLES else None
             credit = f"автор: {channel}" if channel and CREDIT_ON_VIDEO else ""
             out = render(source, c["start"], dur, c["title"], OUTPUT / f"cs2_clip_{n:02d}.mp4", banner_position,
-                         subs, credit, c.get("punch"), c.get("cover"))
+                         subs, credit, c.get("punch"), c.get("cover"), c.get("callouts"))
             desc = c["description"] or ""
             if "#cs2" not in desc:
                 desc = f"{desc}\n\n{HASHTAGS}".strip()
@@ -1081,9 +1192,26 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
             note = f"\n\n🔗 исходник: {src['url']}"   # только для тебя, в пост не копировать
             note += f"\n\n💬 ИИ как зритель: {c['feeling']}" if c.get("feeling") else ""
             (OUTPUT / f"cs2_clip_{n:02d}.txt").write_text(caption + note + "\n", encoding="utf-8")
+            cid = clip_id(src["id"], c["start"])
+            srt = make_srt(segs, c["start"], c["end"], OUTPUT / f"cs2_clip_{n:02d}.srt")
+            panel = " · ".join(f"{str(x.get('who', ''))[:12]} {num(x.get('score')):.0f}" for x in c.get("panel") or [])
+            if panel:
+                note += f"\n👥 фокус-группа: {panel}"
+            msg_id = 0
             if send:
-                send_video(out, caption + note)   # строки «исходник» и «ИИ как зритель» — только для тебя
+                msg_id = send_video(out, caption + note, cid)   # «исходник», «ИИ», «фокус-группа» — только для тебя
                 log("   отправлен в Telegram")
+                if srt:
+                    try:
+                        send_document(srt, "Субтитры к ролику выше: таймкоды уже с учётом баннера. "
+                                           "Можно поправить и загрузить в CapCut.", msg_id)
+                    except Exception as e:
+                        log(f"   субтитры не отправились: {e}")
+            src.setdefault("clips_meta", {})[cid] = {
+                "title": c["title"].replace("*", ""), "src": src["url"], "channel": channel,
+                "start": round(c["start"], 1), "dur": round(dur, 1), "score": c.get("score"),
+                "kind": c.get("kind", ""), "what": c.get("what", ""), "feeling": c.get("feeling", "")[:200],
+                "msg_id": msg_id, "date": time.strftime("%Y-%m-%d %H:%M")}
             made += 1
             used.append([round(c["start"], 1), round(c["end"], 1)])
         except Exception as e:
@@ -1105,7 +1233,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="CS2-ролики с сутью из русских видео (Creative Commons) → Telegram")
     ap.add_argument("--url", default=os.getenv("VIDEO_URL", ""), help="ссылка; пусто — бот сам найдёт видео")
     ap.add_argument("--file", help="локальный файл вместо ссылки (для проверки)")
-    ap.add_argument("--count", type=int, default=int(os.getenv("CLIPS_COUNT") or run_now_count() or 5))
+    ap.add_argument("--count", type=int, default=int(os.getenv("CLIPS_COUNT") or run_now_count() or 3))
     ap.add_argument("--duration", type=float, default=float(os.getenv("CLIP_DURATION") or 60),
                     help="максимальная длина клипа, с (30–90); минимальная — половина")
     ap.add_argument("--banner-position", choices=["center", "bottom", "top"],
@@ -1132,6 +1260,10 @@ def main() -> int:
     TEMP.mkdir(exist_ok=True)
     OUTPUT.mkdir(exist_ok=True)
     state = load_state()
+    global TASTE   # правила «что заходит», выученные по статистике TikTok (scripts/feedback.py)
+    TASTE = "\n".join(f"- {r}" for r in (state.get("taste") or {}).get("rules") or [])
+    if TASTE:
+        log(f"Учитываю выученные правила: {len((state.get('taste') or {}).get('rules') or [])}")
 
     if a.file:
         sources = [{"id": Path(a.file).name, "url": str(Path(a.file).resolve()), "title": Path(a.file).name}]
@@ -1204,6 +1336,8 @@ def main() -> int:
         if ai.ready() and ai.answers == answers_before:   # ИИ ни разу не ответил — видео не «сжигаем»
             failed.append(f"{s['title'][:60]}: ИИ не ответил ({'; '.join(ai.errors[-2:])[:300]})")
             continue
+        if s.get("clips_meta"):   # ролики — для кнопок «Выложено» и самообучения
+            state.setdefault("clips", {}).update(s["clips_meta"])
         if not a.file:
             state["videos"][s["id"]] = {"title": s["title"][:120], "clips": made, "parts": used,
                                         "date": time.strftime("%Y-%m-%d")}

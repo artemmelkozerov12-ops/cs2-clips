@@ -64,3 +64,11 @@
 ## GitHub
 - https://github.com/artemmelkozerov12-ops/cs2-clips (public), ветка main. Workflow `CS2 Clips`: cron 07:00 и 16:00 UTC
   (09:00/18:00 Киев) + workflow_dispatch; коммитит state.json. Локальный автор коммитов — анонимный noreply.
+
+## 07.12.2026 — качество и самообучение
+- 3 ролика × пачки 09/12/15/18/21 (loop.SLOT_HOURS). Вердикт = фокус-группа из 4 персон (panel): средняя ≥ MIN_SCORE 8,
+  досмотрели ≥ MIN_FINISH 3. Надписи callouts (ASS стиль C, y=CALLOUT_Y). Субтитры make_srt → sendDocument
+  (сдвиг таймкодов после середины на длину баннера). Кнопки posted:/bad: (send_video, clip_id).
+- scripts/feedback.py: listen() (getUpdates между пачками в loop.listen_and_learn), stats() (yt-dlp TikTok),
+  learn() (Gemini → state.taste.rules → process_cs2.TASTE в промптах SCOUT/VERDICT). state.clips — реестр роликов.
+- save_state.py: двухуровневое слияние словарей (videos, clips, …).

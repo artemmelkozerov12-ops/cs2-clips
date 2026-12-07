@@ -20,13 +20,16 @@ try:
     KYIV = ZoneInfo("Europe/Kyiv")
 except ZoneInfoNotFoundError:       # старые базы часовых поясов знают только старое написание
     KYIV = ZoneInfo("Europe/Kiev")
-SLOT_HOURS = list(range(8, 23, 2))      # 08, 10, … 22 по Киеву
+SLOT_HOURS = [9, 12, 15, 18, 21]        # пачки по Киеву (пользователь 07.12: меньше роликов, но качественнее)
 LOOP_MINUTES = 330                      # цикл живёт 5,5 ч (job в workflow — до 355 мин)
 BATCH_MINUTES = 35                      # пачка не начинает новые видео после 35 мин работы
 MARGIN_MINUTES = 60                     # новую пачку не начинаем, если до конца цикла меньше часа
 
 sys.path.insert(0, str(ROOT / "scripts"))
+import feedback  # noqa: E402  — кнопки «Выложено», статистика TikTok, самообучение
+import process_cs2 as P  # noqa: E402
 from process_cs2 import redact  # noqa: E402  — вырезает секреты из журнала
+LISTEN_CHUNK = 600                      # между пачками слушаем Telegram кусками по 10 мин и сохраняем память
 
 
 def now() -> datetime.datetime:
@@ -50,6 +53,37 @@ def is_day(t: datetime.datetime) -> bool:
 
 def say(msg: str) -> None:
     print(f"[цикл {now():%d.%m %H:%M}] {msg}", flush=True)
+
+
+def fresh_state() -> dict:
+    """Самая свежая память из репозитория (её могли поменять другие запуски)."""
+    subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT)
+    subprocess.run(["git", "checkout", "origin/main", "--", "state.json"], cwd=ROOT)
+    return P.load_state()
+
+
+def push_state(state: dict) -> None:
+    P.save_state(state)
+    subprocess.run([sys.executable, "scripts/save_state.py"], cwd=ROOT)
+
+
+def listen_and_learn(seconds: float) -> None:
+    """Вместо простого ожидания: ловим кнопки/ссылки в Telegram, обновляем статистику TikTok и правила вкуса."""
+    end = time.time() + seconds
+    first = True
+    while time.time() < end:
+        state = fresh_state()
+        changed = False
+        if first:   # раз за ожидание: статистика выложенных роликов и самообучение
+            try:
+                changed |= feedback.stats(state)
+                changed |= feedback.learn(state, P.AI())
+            except Exception as e:
+                say(f"статистика/обучение не получились: {type(e).__name__}: {e}")
+            first = False
+        changed |= feedback.listen(state, min(LISTEN_CHUNK, max(1.0, end - time.time())))
+        if changed:
+            push_state(state)
 
 
 def batch() -> None:
@@ -95,7 +129,7 @@ def main() -> int:
             continue
         wait = min((due - t).total_seconds(), left - MARGIN_MINUTES * 60)
         say(f"следующая пачка в {due:%H:%M} — жду {wait / 60:.0f} мин")
-        time.sleep(max(30.0, wait))
+        listen_and_learn(max(30.0, wait))
     say("цикл окончен — workflow запустит следующий")
     return 0
 
