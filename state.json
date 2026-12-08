@@ -1217,6 +1217,62 @@
     ]
    ],
    "date": "2026-12-07"
+  },
+  "KY4m3zPlXco": {
+   "title": "The Main Mistakes of CS 2 Players / How to Learn to Play CS 2 / CS2 Guide",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "t6Az5uFWt7o": {
+   "title": "КАК НОВЫЙ БАГ НА WH СЛОМАЛ CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "z_RiTICSf6Q": {
+   "title": "ТИР ЛИСТ СКИНОВ НА ДИГЛ | DESERT EAGLE SKINS TIER LIST 2025 #рек #реки #cs2 #кс2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "dAtoj9Kn8zw": {
+   "title": "Хитрости, о которых НИКТО вам не расскажет, касающиеся DEAGLE в CS2.",
+   "skip": "видео целиком на языке «en» (речь 94% времени)",
+   "date": "2026-12-08"
+  },
+  "4FXvmBQ32xI": {
+   "title": "ЧТО ТВОЙ DESERT EAGLE ГОВОРИТ О ТЕБЕ В CS2?",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "ulvSFsrZe8E": {
+   "title": "ЛУЧШИЕ МОМЕНТЫ IEM Cologne Major 2026 Плей-офф | CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "wJu-HgKqs7c": {
+   "title": "DESERT EAGLE ONLY at 2700 ELO FACEIT (CS2 Challenge)",
+   "clips": 2,
+   "parts": [
+    [
+     396.3,
+     423.4
+    ],
+    [
+     1145.8,
+     1196.4
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "q-Rigez_Uq0": {
+   "title": "TheMongolz vs Lynn Vision - ЛУЧШИЕ МОМЕНТЫ - IEM Beijing 2026 l КС2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
   }
  },
  "webcam_channels": {
@@ -1225,7 +1281,7 @@
   "Kuro": 1,
   "gamewadafaq": 2,
   "БРИГАДА ТВИЧА": 1,
-  "Winline Counter-Strike 2 Highlights": 1,
+  "Winline Counter-Strike 2 Highlights": 3,
   "MoreGames": 2,
   "JhinX x RUSH BEE ": 1,
   "CSGOLAB": 2,
@@ -1276,6 +1332,32 @@
    "feeling": "Эмоциональный угар про баги и хитбоксы в CS2, всем зашло.",
    "msg_id": 120,
    "date": "2026-12-07 20:53"
+  },
+  "wJu-HgKqs7c_396": {
+   "title": "СМЕШНЫЕ МОМЕНТЫ В CS2 КОТОРЫЕ ПОВЕРГНУТ В ШОК",
+   "src": "https://www.youtube.com/watch?v=wJu-HgKqs7c",
+   "channel": "директор",
+   "start": 396.3,
+   "dur": 27.1,
+   "score": 7.8,
+   "kind": "эйс",
+   "what": "Жесткий раскид и серия фрагов с дигла в верхнем туннеле",
+   "feeling": "Весёлый момент с мемом в конце затащил, все досмотрели.",
+   "msg_id": 126,
+   "date": "2026-12-08 07:25"
+  },
+  "wJu-HgKqs7c_1145": {
+   "title": "ЖЕСТКИЙ РАУНД В CS2 КОТОРЫЙ УДИВИТ КАЖДОГО",
+   "src": "https://www.youtube.com/watch?v=wJu-HgKqs7c",
+   "channel": "директор",
+   "start": 1145.8,
+   "dur": 50.6,
+   "score": 7.8,
+   "kind": "фраг-мувик",
+   "what": "Красивые фраги под забавный комментарий",
+   "feeling": "Угарный мувик с крутыми фрагами, большинство досмотрело.",
+   "msg_id": 128,
+   "date": "2026-12-08 07:27"
   }
  },
  "tg_offset": 172174722
