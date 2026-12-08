@@ -1371,6 +1371,27 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-08"
+  },
+  "wN1NjljXdlA": {
+   "title": "КС2, но тишина прервана РАНДОМНЫМИ ЗВУКАМИ",
+   "clips": 2,
+   "parts": [
+    [
+     378.8,
+     416.4
+    ],
+    [
+     212.8,
+     249.4
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "Q3jrsXLTTKU": {
+   "title": "HOW TO LEARN TO UNDERSTAND THE GAME IN CS2 | GAMESENSE CS2 GUIDE",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
   }
  },
  "webcam_channels": {
@@ -1390,7 +1411,8 @@
   "BreeL": 1,
   "Даинот": 1,
   "StopGame": 1,
-  "PESTO CS2": 1
+  "PESTO CS2": 1,
+  "Бёрн (CS2)": 1
  },
  "clips": {
   "kDmMrWa6pdQ_385": {
@@ -1496,6 +1518,32 @@
    "feeling": "Познавательный видеоролик про карты в CS2, зашел всей группе.",
    "msg_id": 136,
    "date": "2026-12-08 11:34"
+  },
+  "wN1NjljXdlA_378": {
+   "title": "ЛУЧШИЙ ЗАЩИТНИК КУР В CS2",
+   "src": "https://www.youtube.com/watch?v=wN1NjljXdlA",
+   "channel": "YKCUL",
+   "start": 378.8,
+   "dur": 37.6,
+   "score": 8.5,
+   "kind": "смешное",
+   "what": "Игрок приручает курицу на Inferno за секунды до взрыва бомбы C4.",
+   "feeling": "Очень душевный и смешной мем про спасение курочек в CS2, понравится абсолютно всем.",
+   "msg_id": 139,
+   "date": "2026-12-08 13:11"
+  },
+  "wN1NjljXdlA_212": {
+   "title": "СМЕШНЫЕ МОМЕНТЫ В CS2 КОТОРЫЕ ПОВЕРГНУТ В ШОК",
+   "src": "https://www.youtube.com/watch?v=wN1NjljXdlA",
+   "channel": "YKCUL",
+   "start": 212.8,
+   "dur": 36.6,
+   "score": 7.5,
+   "kind": "смешное",
+   "what": "Угарный фаил на Nuke с паркурящим противником и дуэлью на тазерах под скримеры.",
+   "feeling": "Весёлая нарезка угарных моментов из CS2, зашла на ура.",
+   "msg_id": 141,
+   "date": "2026-12-08 13:13"
   }
  },
  "tg_offset": 172174722
