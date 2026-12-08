@@ -1430,6 +1430,58 @@
     ]
    ],
    "date": "2026-12-08"
+  },
+  "sUS7Ncdkw3w": {
+   "title": "apEX - неудачник, который смог. История гения трэштока / CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "chIMKGnvSpU": {
+   "title": "molodoy — профиль игрока в CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "f7B-ZA1fUmE": {
+   "title": "НАС ЖДЁТ НОВАЯ ОПЕРАЦИЯ КС2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "vPw8Ar9HHmc": {
+   "title": "CS:GO - Самые смешные моменты №12 (Mr.Marmok)",
+   "clips": 1,
+   "parts": [
+    [
+     23.7,
+     51.4
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "VIA8SvGvugE": {
+   "title": "0.001% CS2 МОМЕНТЫ",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "fyJEDmpv6JY": {
+   "title": "дора❤ (csgo fragmovie)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "N9pETBACetY": {
+   "title": "ТОПОВЫЕ КС2 ПРИКОЛЫ - УГАРАЕМ ПОД АПГРЕЙДЫ • Мемы КС 2 • Смешные Моменты КС 2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "6p1sygk6RtQ": {
+   "title": "IEM Krakow 2026 - CS2 Fragmovie",
+   "skip": "видео целиком на языке «en» (речь 67% времени)",
+   "date": "2026-12-08"
   }
  },
  "webcam_channels": {
@@ -1440,7 +1492,7 @@
   "БРИГАДА ТВИЧА": 1,
   "Winline Counter-Strike 2 Highlights": 3,
   "MoreGames": 2,
-  "JhinX x RUSH BEE ": 1,
+  "JhinX x RUSH BEE ": 2,
   "CSGOLAB": 2,
   "NadeKing На Русском": 1,
   "САНЁК тот самый": 2,
@@ -1660,6 +1712,19 @@
    "feeling": "Угарный инсайт про голубей в CS2, все досмотрели с интересом.",
    "msg_id": 154,
    "date": "2026-12-08 16:13"
+  },
+  "vPw8Ar9HHmc_23": {
+   "title": "ГАТУВАТЬ КОГДА В СТРАХЕ ОСТАЛСЯ ОДИН В КЛАТЧЕ",
+   "src": "https://www.youtube.com/watch?v=vPw8Ar9HHmc",
+   "channel": "Mormo",
+   "start": 23.7,
+   "dur": 27.7,
+   "score": 8.2,
+   "kind": "клатч",
+   "what": "Напряженный клатч с фейком на пленте",
+   "feeling": "Весёлый и жизненный ролик про панику в клатче, всем зашёл юмор.",
+   "msg_id": 156,
+   "date": "2026-12-08 19:22"
   }
  },
  "tg_offset": 172174722
