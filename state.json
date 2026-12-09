@@ -1,20 +1,1981 @@
 {
- "queue": [],
- "clips": {
-  "short_ru_13": {
-   "title": "СМОК ЗА СЕКУНДУ",
-   "src": "temp/short_ru.mp4",
-   "channel": "X",
-   "start": 13.4,
-   "dur": 25.6,
-   "score": 8.0,
-   "kind": "гайд",
-   "what": "смок",
-   "feeling": "зашло",
-   "msg_id": 0,
-   "date": "2026-12-09 22:32"
+ "videos": {
+  "F74qK2UBybc": {
+   "title": "15 Beginner Tips I Wish I Knew Sooner in CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-04"
+  },
+  "LSASJf7bCgE": {
+   "title": "THE BEST 最",
+   "clips": 1,
+   "parts": [
+    [
+     70.8,
+     108.4
+    ]
+   ],
+   "date": "2026-12-04"
+  },
+  "PVRPF7jOU4c": {
+   "title": "lovely ❤ (csgo fragmovie)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-04"
+  },
+  "rVr6S9PCook": {
+   "title": "Slippery Floor | Counter-Strike 2",
+   "clips": 3,
+   "parts": [
+    [
+     79.1,
+     122.0
+    ],
+    [
+     388.8,
+     441.4
+    ],
+    [
+     642.8,
+     707.8
+    ]
+   ],
+   "date": "2026-12-04"
+  },
+  "PmHn3SSr6Sc": {
+   "title": "Counter-Strike 2 — глазами новичка",
+   "clips": 2,
+   "parts": [
+    [
+     598.9,
+     643.4
+    ],
+    [
+     0.0,
+     39.8
+    ]
+   ],
+   "date": "2026-12-04"
+  },
+  "xdstSkyavew": {
+   "title": "BEST MOMENTS of IEM Cologne Major 2026 Playoffs | CS2",
+   "skip": "видео целиком на языке «en» (речь 75% времени)",
+   "date": "2026-12-04"
+  },
+  "FGUl794LCIc": {
+   "title": "EVERY FACEIT LEVEL'S MISTAKES IN CS2!",
+   "clips": 2,
+   "parts": [
+    [
+     304.2,
+     360.3
+    ],
+    [
+     187.8,
+     239.4
+    ]
+   ],
+   "date": "2026-12-04"
+  },
+  "GdbP0N7wmFY": {
+   "title": "No BS Guide to Improving at CS2",
+   "skip": "видео целиком на языке «en» (речь 83% времени)",
+   "date": "2026-12-04"
+  },
+  "dBBiHL3mh1I": {
+   "title": "0.01% CS2 МОМЕНТЫ",
+   "clips": 1,
+   "parts": [
+    [
+     53.5,
+     110.4
+    ]
+   ],
+   "date": "2026-12-04"
+  },
+  "jiMoigPF_GE": {
+   "title": "ESL Pro League 24 - CS2 FRAGMOVIE",
+   "skip": "видео целиком на языке «en» (речь 50% времени)",
+   "date": "2026-12-05"
+  },
+  "-yVL_Xj43Yg": {
+   "title": "0.00123% CS2 МОМЕНТЫ",
+   "clips": 1,
+   "parts": [
+    [
+     417.8,
+     453.4
+    ]
+   ],
+   "date": "2026-12-05"
+  },
+  "zCPRpKZNrpo": {
+   "title": "12 minutes of Pro DEAGLE Mastery.. (CS2)",
+   "skip": "видео целиком на языке «en» (речь 54% времени)",
+   "date": "2026-12-05"
+  },
+  "69ng1SrPJjI": {
+   "title": "100 MISTAKES NEWBIES MAKE IN CS2 AND MORE!",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-05"
+  },
+  "HgpSZigTe9I": {
+   "title": "CS2 Funny Moments Is Back",
+   "skip": "видео целиком на языке «en» (речь 58% времени)",
+   "date": "2026-12-05"
+  },
+  "tOR8vSlcVuw": {
+   "title": "Я ПРОВЕЛ 200 ЧАСОВ В АДУ - CS2 PREMIER",
+   "clips": 1,
+   "parts": [
+    [
+     597.8,
+     631.1
+    ]
+   ],
+   "date": "2026-12-05"
+  },
+  "bvA7FUVGE1w": {
+   "title": "Впервые Сыграл в COUNTER-STRIKE 2 (CS:GO)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-05"
+  },
+  "90HllPLC9U4": {
+   "title": "ABSOLUTE ?",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-05"
+  },
+  "UBXSRz7SwFM": {
+   "title": "69 Actually Useful CS2 Tips",
+   "skip": "видео целиком на языке «en» (речь 97% времени)",
+   "date": "2026-12-05"
+  },
+  "dvbQ-JSvDm0": {
+   "title": "BEST CLUTCHES of ESL Pro League Season 24 | CS2",
+   "skip": "видео целиком на языке «en» (речь 81% времени)",
+   "date": "2026-12-05"
+  },
+  "rSQby631wtM": {
+   "title": "How to Stop Dying INSTANTLY in CS2 (9 Tips)",
+   "skip": "видео целиком на языке «en» (речь 97% времени)",
+   "date": "2026-12-05"
+  },
+  "JMzPnpucK-4": {
+   "title": "CS2 INSANE CLUTCHES 2025🤯 (Highlights)",
+   "skip": "видео целиком на языке «en» (речь 80% времени)",
+   "date": "2026-12-05"
+  },
+  "VEWhbI4JC7Y": {
+   "title": "ДАЮ ВЫДУМАННУЮ ИНФУ КОМАНДЕ В CS2",
+   "clips": 3,
+   "parts": [
+    [
+     487.8,
+     533.5
+    ],
+    [
+     111.9,
+     142.4
+    ],
+    [
+     573.6,
+     628.5
+    ]
+   ],
+   "date": "2026-12-05"
+  },
+  "av5Ik8jh5Wg": {
+   "title": "Best Pro 1v5 Clutches In CS2",
+   "skip": "видео целиком на языке «en» (речь 67% времени)",
+   "date": "2026-12-05"
+  },
+  "0CKUuPD4Lek": {
+   "title": "Когда ФЕЙЛЫ помогают в CS2!",
+   "clips": 2,
+   "parts": [
+    [
+     151.8,
+     197.4
+    ],
+    [
+     209.8,
+     264.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "fU5AkDZIeaA": {
+   "title": "ПОЧЕМУ НЕ СТОИТ ИГРАТЬ В CS2 | WDF 275 | Лютые приколы в Counter Strike 2",
+   "clips": 2,
+   "parts": [
+    [
+     89.8,
+     138.4
+    ],
+    [
+     518.6,
+     568.5
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "9EVkxCj8qNM": {
+   "title": "0.069% CS2 МОМЕНТЫ",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "lzKJA38RycI": {
+   "title": "ЭВЕЛОН СМОТРИТ - Я УСТАНОВИЛ 100 МОДОВ ДЛЯ CS2 И ВОТ ЧТО ВЫШЛО",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "PjbwUqmtsbw": {
+   "title": "СЛИВ РЕЖИМА НАПАРНИКИ В CS2 НА ТЕЛЕФОНЕ?! СЫГРАЛ НАПЫ в ОБНОВЕ 1.5?! (Counter Flame)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "7W6q6ANCZ2U": {
+   "title": "Лучшие смешные моменты CS2 #72",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "KHk8Y4wBAqg": {
+   "title": "МУВМЕНТ В КС2 (Bhop, EdgeBug, PixelSurfs, JumpBug)",
+   "clips": 1,
+   "parts": [
+    [
+     131.8,
+     196.8
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "8vb9B9D9JS4": {
+   "title": "THE BEST CS2 SETTINGS IN 2025 | CS2 OPTIMIZATION GUIDE",
+   "clips": 3,
+   "parts": [
+    [
+     461.5,
+     498.8
+    ],
+    [
+     49.8,
+     106.6
+    ],
+    [
+     260.1,
+     314.8
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "V4FSM-lPtdM": {
+   "title": "СМЕШНЫЕ МОМЕНТЫ IEM Cologne Major 2026 | CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "t9d3BvuBmkI": {
+   "title": "🤔100 Быстрых Фактов о КС 2 !",
+   "clips": 2,
+   "parts": [
+    [
+     261.7,
+     313.4
+    ],
+    [
+     457.6,
+     505.6
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "x6FwcVwQG4Y": {
+   "title": "ПИТОМЦЫ В CS2! НОВЫЙ РЕЖИМ 3 на 3, НОВЫЙ ПРИЦЕЛ И ПЕРЕЗАРЯДКА. КРУПНОЕ ОБНОВЛЕНИЕ КС2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "KyR6t14YCq8": {
+   "title": "BLAST Rivals 2026 Season 2 - CS2 FRAGMOVIE",
+   "skip": "видео целиком на языке «en» (речь 45% времени)",
+   "date": "2026-12-06"
+  },
+  "HspuZ_AEeTM": {
+   "title": "СОСТАВИЛ САМЫЙ ЧЕСТНЫЙ ТИР-ЛИСТ НОЖЕЙ В КС2, Какой нож лучше всего купить в 2026?",
+   "clips": 1,
+   "parts": [
+    [
+     104.5,
+     136.6
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "wVvUTZxwNP4": {
+   "title": "Я не могу в это играть. КС2 эксперимент. Day1. ДА КАК ОНО РЕГАЕТ ЗА СТЕНКОЙ.",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "GrtX3AT0vms": {
+   "title": "CS2 хайлайты",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "gPr_cEaOXDc": {
+   "title": "Новое оружие M14 / Режим «Rush Hour» / Питомцы - Обновление CS2",
+   "clips": 1,
+   "parts": [
+    [
+     224.5,
+     252.0
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "f7UXr5BMGL8": {
+   "title": "ЖОСКИЕ ВОЗМОЖНОСТИ ДЫМА В НОВОЙ CS2 | Эксперименты со смоком",
+   "clips": 1,
+   "parts": [
+    [
+     249.7,
+     314.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "8xgjnd28IY8": {
+   "title": "😱Как делать мувики КС 2 в CapCut🔥🔴 Часть 1",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "6gwLZkXoAkA": {
+   "title": "МЕТОВЫЕ ГРАНАТЫ КС 2 НА ВСЕХ КАРТАХ | РАСКИД ДЛЯ ФЕЙСИТА",
+   "clips": 3,
+   "parts": [
+    [
+     310.3,
+     374.4
+    ],
+    [
+     492.8,
+     528.4
+    ],
+    [
+     710.0,
+     743.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "UczB4yxAJzk": {
+   "title": "CHICKENS and EGG ADDED, SILENT RELOAD, CLAN TAGS, New RUSH Mode - New CS2 Update",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "0HTI7AFJHRg": {
+   "title": "КАК ИГРАТЬ INFERNO CS2 НАПАРНИКИ",
+   "clips": 2,
+   "parts": [
+    [
+     101.8,
+     144.4
+    ],
+    [
+     407.8,
+     450.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "_GJC31J052E": {
+   "title": "Как я поднял % ХЕДШОТОВ В CS2 за НЕДЕЛЮ? Стреляй только в голову в КС 2",
+   "clips": 1,
+   "parts": [
+    [
+     348.4,
+     385.1
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "rbGLgwuCUJ4": {
+   "title": "IEM ATLANTA 2026 - CS2 FRAGMOVIE",
+   "skip": "видео целиком на языке «en» (речь 66% времени)",
+   "date": "2026-12-06"
+  },
+  "13ai7iMZyTo": {
+   "title": "Самые важные гранаты на ANCIENT (4000 elo)",
+   "clips": 3,
+   "parts": [
+    [
+     131.8,
+     171.4
+    ],
+    [
+     223.8,
+     248.4
+    ],
+    [
+     567.3,
+     613.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "Pnukk-_BSpI": {
+   "title": "КАК СДЕЛАТЬ ТРЕНДОВЫЙ ЭДИТ ПО CS2 В AFTER EFFECTS🌟/КАК СДЕЛАТЬ МУВИК №4",
+   "clips": 1,
+   "parts": [
+    [
+     140.8,
+     192.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "0a49girb5R8": {
+   "title": "Большая пасхалка CS2, на карте Wild",
+   "clips": 3,
+   "parts": [
+    [
+     320.6,
+     379.4
+    ],
+    [
+     77.8,
+     118.6
+    ],
+    [
+     818.8,
+     866.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "8SgiqC-gVTY": {
+   "title": "Самые странные находки в файлах CS2",
+   "clips": 2,
+   "parts": [
+    [
+     129.1,
+     194.1
+    ],
+    [
+     17.4,
+     39.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "q-PiHw9ulJE": {
+   "title": "14 САМЫХ ГЕНИАЛЬНЫХ МОМЕНТОВ ОТ ПРО ИГРОКОВ В КС 2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "wDljy1DKFMY": {
+   "title": "БАГ НА НАСТОЯЩЕГО НАБЛЮДАТЕЛЯ СЛОМАЛ СЕРВЕРА В CS2",
+   "clips": 3,
+   "parts": [
+    [
+     57.8,
+     122.8
+    ],
+    [
+     599.8,
+     628.4
+    ],
+    [
+     340.8,
+     405.8
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "j_paS6yMXD4": {
+   "title": "ПРОТИВНИКИ НЕ МОГУТ ВЫЙТИ СО СПАВНА В CS2 \\ ТРОЛЛИНГ В КС2",
+   "clips": 1,
+   "parts": [
+    [
+     34.3,
+     75.5
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "JVKaW_xDjF4": {
+   "title": "cамые странные баги за всю историю кс",
+   "clips": 2,
+   "parts": [
+    [
+     84.5,
+     136.4
+    ],
+    [
+     427.2,
+     457.0
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "eNlsZsXBWzQ": {
+   "title": "НОВЫЕ НАСТРОЙКИ КС2 | Это Лучшая Оптимизация в CS2 2027",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "a47lya15oTU": {
+   "title": "ЭТА ОПТИМИЗАЦИЯ СДЕЛАЕТ ИЗ ТВОЕГО ПК МОНСТРА | ЛУЧШИЕ НАСТРОЙКИ CS2 ДЛЯ WINDOWS 2026",
+   "clips": 3,
+   "parts": [
+    [
+     27.8,
+     72.4
+    ],
+    [
+     140.8,
+     205.8
+    ],
+    [
+     397.8,
+     456.6
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "P3r8bKBbMA4": {
+   "title": "Секрет Кошки на карте Palais | CS2 - Интересное",
+   "clips": 3,
+   "parts": [
+    [
+     499.8,
+     553.5
+    ],
+    [
+     603.3,
+     637.4
+    ],
+    [
+     430.8,
+     470.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "7Iv1d1RlFuQ": {
+   "title": "1 СЕКРЕТ На Каждой Карте в CS2!",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "d-pzTiX5dT4": {
+   "title": "Я разоблачил 50 мифов в CS2",
+   "skip": "видео целиком на языке «en» (речь 97% времени)",
+   "date": "2026-12-06"
+  },
+  "aZG0eZ0QVf8": {
+   "title": "Острая боль | Counter-Strike 2",
+   "clips": 1,
+   "parts": [
+    [
+     657.6,
+     686.6
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "pLXI6MptWTU": {
+   "title": "ЭВЕЛОН СМОТРИТ СМЕШНЫЕ МОМЕНТЫ В КС2 СО SKYWHYWALKER И S-CHILLA",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "F9N-SylLF5k": {
+   "title": "Я УСТАНОВИЛ 100 МОДОВ ДЛЯ CS2 И ВОТ ЧТО ВЫШЛО",
+   "clips": 1,
+   "parts": [
+    [
+     482.8,
+     535.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "4LvK7gXs0n8": {
+   "title": "🔥 Базовые гранаты на Даст 2 в КС 2! Раскидки гранат на Даст 2 в КС2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "pBAe9JuTbZc": {
+   "title": "ПОЧЕМУ ТЫ ПЛОХО ДВИГАЕШЬСЯ в КС2 ? КАК ПРАВИЛЬНО ДВИГАТЬСЯ в CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "qisuZ6v4S-8": {
+   "title": "Действительно годное обновление CS2",
+   "skip": "видео целиком на языке «en» (речь 95% времени)",
+   "date": "2026-12-06"
+  },
+  "zHW8vLNXmsk": {
+   "title": "Лучшие Раскидки НА Мираже КС 2 в 2025 году ! Все Смоки на Мираже КС 2 / Смоки Мираж кс 2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "W9lRnzvAWD8": {
+   "title": "CS 2 Гайд ПРЕМЬЕР | Как поднять Премьер? в СОЛО",
+   "clips": 1,
+   "parts": [
+    [
+     20.2,
+     42.4
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "ZJY0o96QRHU": {
+   "title": "ПОЧЕМУ ТЫ НЕ МОЖЕШЬ АПНУТЬ 10 ЛВЛ ФЕЙСИТА в КС2?",
+   "clips": 1,
+   "parts": [
+    [
+     125.2,
+     190.2
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "7AxxngXrpV0": {
+   "title": "ВСЕ ПРО МУВМЕНТ В CS2. КАК ПРАВИЛЬНО ДВИГАТЬСЯ В КС2",
+   "clips": 1,
+   "parts": [
+    [
+     230.1,
+     295.1
+    ]
+   ],
+   "date": "2026-12-06"
+  },
+  "uEyH6jAJJrs": {
+   "title": "Как апнуть 10 LVL Faceit",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-06"
+  },
+  "D2DnM8vV_T0": {
+   "title": "PGL Masters BUCHAREST 2026 - CS2 FRAGMOVIE",
+   "skip": "видео целиком на языке «en» (речь 71% времени)",
+   "date": "2026-12-07"
+  },
+  "ftGQ-TpcXoI": {
+   "title": "Я Разрушил 50 МИФОВ о КС 2!",
+   "clips": 1,
+   "parts": [
+    [
+     840.8,
+     862.9
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "q3IUKjWPjz0": {
+   "title": "Заказал МУВИК в CS2 за 100, 1000 и 10000 Рублей!",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "Gi8n0dF1nSU": {
+   "title": "ЛУЧШИЕ НАСТРОЙКИ для CS2! РАЗБОР КАЖДОГО ПУНКТА в КС2",
+   "clips": 2,
+   "parts": [
+    [
+     49.8,
+     114.8
+    ],
+    [
+     140.8,
+     205.8
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "mXTfMDn_6QY": {
+   "title": "35 ВЕЩЕЙ КОТОРЫЕ ТЫ НЕ ЗНАЛ О КС 2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "Y53XKJQnbBQ": {
+   "title": "🔥ЛУЧШИЕ КАРТЫ ДЛЯ ТРЕНИРОВКИ В CS2 - ПРОКАЧАЙ АИМ, МУВМЕНТ И ЗНАНИЕ ГРАНАТ",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "DQOAp1CdP7U": {
+   "title": "Что не так с КС2? Сравнил CS:GO и CS2 Спустя Год и был удивлен..",
+   "clips": 2,
+   "parts": [
+    [
+     231.8,
+     296.8
+    ],
+    [
+     603.8,
+     666.6
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "nZRfwqPE3n8": {
+   "title": "BLAST Bounty 2026 Season 2 - CS2 Fragmovie",
+   "skip": "видео целиком на языке «en» (речь 56% времени)",
+   "date": "2026-12-07"
+  },
+  "8KblH2POFJA": {
+   "title": "THUNDERPICK World Championship 2026 - CS2 FRAGMOVIE",
+   "skip": "видео целиком на языке «en» (речь 53% времени)",
+   "date": "2026-12-07"
+  },
+  "uyv5PnkXLgc": {
+   "title": "BLAST Open Porto 2026 - CS2 FRAGMOVIE",
+   "skip": "видео целиком на языке «en» (речь 64% времени)",
+   "date": "2026-12-07"
+  },
+  "Js5Nk3toeTU": {
+   "title": "ДИНАСТИЯ ❤️ | мувик кс2 | fragmovie cs2",
+   "clips": 1,
+   "parts": [
+    [
+     35.0,
+     61.3
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "AQKrin0aLUI": {
+   "title": "After Dark 🌃 | CS2 Montage",
+   "clips": 1,
+   "parts": [
+    [
+     15.0,
+     57.0
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "rxKMbcfelow": {
+   "title": "StarLadder StarSeries Fall 2026 - CS2 FRAGMOVIE",
+   "skip": "видео целиком на языке «en» (речь 58% времени)",
+   "date": "2026-12-07"
+  },
+  "ppBbZ6dP-vw": {
+   "title": "IEM COLOGNE MAJOR 2026 - CS2 Fragmovie",
+   "skip": "видео целиком на языке «en» (речь 69% времени)",
+   "date": "2026-12-07"
+  },
+  "cPdbef-JMws": {
+   "title": "BEGGIN’🔥(CS2 Montage)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "L2DRqoOa9mQ": {
+   "title": "ДЕФОЛТЫ НА ВСЕХ КАРТАХ КС2. ГАЙД ПО КАРТАМ И ПОЗИЦИЯМ CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "EjZBgesNIzQ": {
+   "title": "ТОП-5 ПАСХАЛОК КОТОРЫХ НЕТ В CS:GO Ч.2",
+   "clips": 2,
+   "parts": [
+    [
+     198.6,
+     263.6
+    ],
+    [
+     306.4,
+     362.8
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "54bsq5D4K_w": {
+   "title": "PGL MAJOR Singapore - CS2 FRAGMOVIE (Stage 1 & 2)",
+   "skip": "видео целиком на языке «en» (речь 64% времени)",
+   "date": "2026-12-07"
+  },
+  "yzQVUbBWIyY": {
+   "title": "EWC 2026 - CS2 Fragmovie",
+   "skip": "видео целиком на языке «en» (речь 63% времени)",
+   "date": "2026-12-07"
+  },
+  "9mvDfBMn5uM": {
+   "title": "You DIDN'T KNOW THIS about MAPS in CS2!",
+   "clips": 3,
+   "parts": [
+    [
+     170.8,
+     200.8
+    ],
+    [
+     201.8,
+     242.6
+    ],
+    [
+     119.8,
+     168.8
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "qDFWPMNFzC4": {
+   "title": "IEM Cologne MAJOR 2026 - CS2 Fragmovie (Stage 1 & 2)",
+   "skip": "видео целиком на языке «en» (речь 65% времени)",
+   "date": "2026-12-07"
+  },
+  "ct1u2WOombk": {
+   "title": "IDGAF - CS2 AWP Montage",
+   "skip": "видео целиком на языке «en» (речь 80% времени)",
+   "date": "2026-12-07"
+  },
+  "-WvOI7oQv5s": {
+   "title": "ЛУЧШИЕ МОМЕНТЫ IEM Dallas 2025 | CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "WiYZzOprvps": {
+   "title": "A Lvl 10 FaceIt with AWP | CS2 Montage (4K)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "00syQ9VdVeM": {
+   "title": "Лютые приколы в CS 2 | WDF 281",
+   "clips": 1,
+   "parts": [
+    [
+     64.8,
+     114.4
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "ypZvYLDSosQ": {
+   "title": "THE CHAOS 2.0 – Insane AWP & Scout Highlights (CS2 Montage)",
+   "clips": 1,
+   "parts": [
+    [
+     35.0,
+     75.0
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "sXhAWVILX8k": {
+   "title": "TOP AWP Pro Plays 2025 - CS2 Fragmovie ",
+   "skip": "видео целиком на языке «en» (речь 54% времени)",
+   "date": "2026-12-07"
+  },
+  "nq1GqSVQzeU": {
+   "title": "Странные находки в файлах CS2",
+   "clips": 2,
+   "parts": [
+    [
+     203.3,
+     246.4
+    ],
+    [
+     438.4,
+     481.4
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "C6jsEC6FMYA": {
+   "title": "моменты когда deko сыграл как вотч демо",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "ckN88rm3SbE": {
+   "title": "15 ГЕНИАЛЬНЫХ МОМЕНТОВ ОТ ПРО ИГРОКОВ В КС 2",
+   "clips": 1,
+   "parts": [
+    [
+     31.6,
+     54.4
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "AW9yXOrmy2U": {
+   "title": "Я НАШЕЛ ТОП 1 МИРА ПРЕМЬЕРА В КС2 - КТО ОН? (CS2)",
+   "clips": 2,
+   "parts": [
+    [
+     813.3,
+     864.0
+    ],
+    [
+     744.4,
+     790.4
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "9u1AR5_2M0w": {
+   "title": "CS2 Update 11/12/2026 / Preparing a WINTER EVENT or MAP / Hidden MENU setting / Leaks",
+   "clips": 1,
+   "parts": [
+    [
+     210.6,
+     249.8
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "ZOk_JB6U__s": {
+   "title": "CS:GO против CS2",
+   "skip": "видео целиком на языке «en» (речь 92% времени)",
+   "date": "2026-12-07"
+  },
+  "LkN7NMhSw0Q": {
+   "title": "Обзор Counter-Strike 2",
+   "clips": 2,
+   "parts": [
+    [
+     659.3,
+     691.4
+    ],
+    [
+     56.3,
+     110.5
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "XdVdMxrI-80": {
+   "title": "ЛУЧШИЕ МОМЕНТЫ PGL Major Singapore 2026 Stage 2 l КС2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "07D2nOjM7cU": {
+   "title": "Я Разрушил 40 МИФОВ о КС 2!",
+   "clips": 2,
+   "parts": [
+    [
+     353.9,
+     396.4
+    ],
+    [
+     703.6,
+     755.4
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "awDRLAO9CAM": {
+   "title": "Я УСТАНОВИЛ 200 МОДОВ ДЛЯ CS2 И ВОТ ЧТО ВЫШЛО #2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "yeWIZRnEoCM": {
+   "title": "BEST PRO CS2 DEAGLE PLAYS 2025 (Fragmovie)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "4rxoR-SWOKs": {
+   "title": "HOW TO PLAY WITH THE DEAGLE IN CS2? | THE BEST DEAGLE TRAINING GUIDE FOR CS2",
+   "clips": 3,
+   "parts": [
+    [
+     315.0,
+     367.9
+    ],
+    [
+     167.4,
+     202.8
+    ],
+    [
+     279.9,
+     307.0
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "k1xbkpdTBlY": {
+   "title": "КАК 33.000 ПОДПИСЧИКОВ ДЕЛАЛИ ЛУЧШИЙ КИЛЛ С ДИГЛА (CS2)",
+   "clips": 1,
+   "parts": [
+    [
+     28.3,
+     53.9
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "FI22I-5MztY": {
+   "title": "ПОДБОРКА СКИНОВ DESERT EAGLE КС | ВЫБЕРИ СКИН НА ДИГЛ В КС2 | DESERT EAGLE В КС2 #дигл #deserteagle",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "9axazZ-rif8": {
+   "title": "Crisis 😤 | Desert Eagle | CS2 Montage (4K)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "zAFmsIs7KT4": {
+   "title": "CS2 : too much for subtick [FULL HD] bunnyhop fragmovie",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "_yZxtG77i6s": {
+   "title": "8000 ЧАСОВ ТРЕНИРОВАЛ ДИГЛ! КС2 Мувик | CS2 EDIT",
+   "clips": 1,
+   "parts": [
+    [
+     15.0,
+     39.0
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "-59gNn4fL44": {
+   "title": "ЛУЧШИЕ МОМЕНТЫ PGL Major Singapore 2026 Stage 3 l КС2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "J-68CUACxtM": {
+   "title": "HOW TO SET UP A SMOOTH CS2 IN 8 MINUTES",
+   "clips": 1,
+   "parts": [
+    [
+     424.8,
+     489.8
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "YhGHp3aEMMw": {
+   "title": "ТРОЛЛЮ ИГРОКОВ на 10 LVL FACEIT в CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "TKIaTYVW6-k": {
+   "title": "#6 смешные моменты в кс2 #cs2 #csgo #кс2 #ксго #фейлы #приколы",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "GWsCAfSDAF4": {
+   "title": "FRAGMOVIE MVP BLAST 2026",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "iN6aTPHJUwE": {
+   "title": "IEM Beijing 2026 - CS2 Fragmovie",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "MfaSwDGihgI": {
+   "title": "ИДЕАЛЬНЫЕ НАСТРОЙКИ CS2 ЗА 2 МИНУТЫ",
+   "clips": 2,
+   "parts": [
+    [
+     39.8,
+     104.8
+    ],
+    [
+     125.0,
+     149.3
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "GmHJ88HKaIU": {
+   "title": "5 приемов с AWP, которые НУЖНЫ тебе, чтобы выбраться из низкого Elo в CS2",
+   "skip": "видео целиком на языке «en» (речь 98% времени)",
+   "date": "2026-12-07"
+  },
+  "Hq4HlnV5yZo": {
+   "title": "1 ФИШКА от Каждой ПРО Команды в CS2!",
+   "clips": 3,
+   "parts": [
+    [
+     16.6,
+     50.4
+    ],
+    [
+     453.8,
+     484.4
+    ],
+    [
+     182.8,
+     213.4
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "LlgVYuVvWBA": {
+   "title": "ОБЗОР КАРТЫ ИНФЕРНО В КС 2 / OVERVIEW OF THE INFERNO MAP IN CS 2",
+   "clips": 2,
+   "parts": [
+    [
+     327.4,
+     355.4
+    ],
+    [
+     236.6,
+     260.4
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "1CG0h8uTVGY": {
+   "title": "COBBLESTONE ВЕРНУЛСЯdddd",
+   "skip": "видео целиком на языке «en» (речь 89% времени)",
+   "date": "2026-12-07"
+  },
+  "3Vw68FwKlRQ": {
+   "title": "ЛОР всех ФРАКЦИЙ из COUNTER-STRIKE",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "DbZw9UhULr0": {
+   "title": "КТО ИГРАЕТ В НАПАРНИКИ В CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "X6IG3ZunlGU": {
+   "title": "ПРОШЕЛ КАЛИБРОВКУ В PREMIER — ЭТО БЫЛ АД | CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "pX2RD3XrW34": {
+   "title": "Попался против ГЛОБАЛА! / Демка в Напарниках CS 2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "GjpGC34xDzs": {
+   "title": "МОНЕСИ ИЗДЕВАЕТСЯ НАД НУБАМИ В НАПАРНИКАХ! CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "l8_6wPvqaqA": {
+   "title": "He DESTROYED m0NESY. The story of the young",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "-0ybPmdsfF0": {
+   "title": "ГЛОБАЛЫ в НАПАРНИКАХ - Хуже Сильверов? (CS2)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-07"
+  },
+  "kDmMrWa6pdQ": {
+   "title": "CS2, Но Игра МЕНЯЕТСЯ Каждый Раунд!",
+   "clips": 2,
+   "parts": [
+    [
+     385.8,
+     421.9
+    ],
+    [
+     799.1,
+     839.7
+    ]
+   ],
+   "date": "2026-12-07"
+  },
+  "KY4m3zPlXco": {
+   "title": "The Main Mistakes of CS 2 Players / How to Learn to Play CS 2 / CS2 Guide",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "t6Az5uFWt7o": {
+   "title": "КАК НОВЫЙ БАГ НА WH СЛОМАЛ CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "z_RiTICSf6Q": {
+   "title": "ТИР ЛИСТ СКИНОВ НА ДИГЛ | DESERT EAGLE SKINS TIER LIST 2025 #рек #реки #cs2 #кс2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "dAtoj9Kn8zw": {
+   "title": "Хитрости, о которых НИКТО вам не расскажет, касающиеся DEAGLE в CS2.",
+   "skip": "видео целиком на языке «en» (речь 94% времени)",
+   "date": "2026-12-08"
+  },
+  "4FXvmBQ32xI": {
+   "title": "ЧТО ТВОЙ DESERT EAGLE ГОВОРИТ О ТЕБЕ В CS2?",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "ulvSFsrZe8E": {
+   "title": "ЛУЧШИЕ МОМЕНТЫ IEM Cologne Major 2026 Плей-офф | CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "wJu-HgKqs7c": {
+   "title": "DESERT EAGLE ONLY at 2700 ELO FACEIT (CS2 Challenge)",
+   "clips": 2,
+   "parts": [
+    [
+     396.3,
+     423.4
+    ],
+    [
+     1145.8,
+     1196.4
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "q-Rigez_Uq0": {
+   "title": "TheMongolz vs Lynn Vision - ЛУЧШИЕ МОМЕНТЫ - IEM Beijing 2026 l КС2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "74qDeJNZBwU": {
+   "title": "😂 ТОП 15 САМЫХ СМЕШНЫХ МОМЕНТОВ В CS2 | Фейлы, Клатчи и Приколы Counter-Strike 2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "Ps6-CqdLCro": {
+   "title": "НОВЫЙ БАГ НА 100% НОУСКОП С AWP (CS2)",
+   "clips": 2,
+   "parts": [
+    [
+     598.8,
+     652.4
+    ],
+    [
+     179.8,
+     234.1
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "HN2d15-R-5o": {
+   "title": "РЕЙЧЕЛ ОБЪЯСНИЛ КАК АПНУТЬ 10 ЛВЛ ЗА МЕСЯЦ! - Как быстро поднять ELO на FACEIT (CS2)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "y69oKTi9LAM": {
+   "title": "6 минут советов, чтобы быстро апнуть ELO",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "9RUOf3xpjwo": {
+   "title": "Секрет победы в НАПАРНИКАХ + фишки",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "16CC9Km56MA": {
+   "title": "КАК ИГРАЮТ В 2026 ГОДУ В НАПАРНИКИ (СS2)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "S3KS-y_McXU": {
+   "title": "Как поднять 10 LVL FACEIT в одиночку",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "t5aMKYL9SmA": {
+   "title": "ЛУЧШИЕ СМЕШНЫЕ МОМЕНТЫ CS2 #25",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "ZzG-HOzq3EU": {
+   "title": "ABSOLUTELY SHOOK BY THE NEW CS2 UPDATE! COBBLESTONE IS BACK AFTER 8 YEARS!",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "_lPrbeIYr0M": {
+   "title": "50 СОВЕТОВ в CS2! От Новичка до ПРО",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "dr8bOh8UCfg": {
+   "title": "Ranking CS2 Maps by DIFFICULTY. From the EASIEST to the HARDEST map in CS.",
+   "clips": 1,
+   "parts": [
+    [
+     52.6,
+     110.6
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "Rn2_6athivY": {
+   "title": "30 ФИШЕК, Которые Ты НЕ ЗНАЛ в CS2!",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "O8QCDwshzj0": {
+   "title": "FUNK ABNORMAL✨/ CS2 EDIT",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "9tPcG80cgmY": {
+   "title": "S-CHILLA ЛУЧШИЕ МОМЕНТЫ ЗА ИЮНЬ 2026 (CS2)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "wN1NjljXdlA": {
+   "title": "КС2, но тишина прервана РАНДОМНЫМИ ЗВУКАМИ",
+   "clips": 2,
+   "parts": [
+    [
+     378.8,
+     416.4
+    ],
+    [
+     212.8,
+     249.4
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "Q3jrsXLTTKU": {
+   "title": "HOW TO LEARN TO UNDERSTAND THE GAME IN CS2 | GAMESENSE CS2 GUIDE",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "So2lDa2aSG4": {
+   "title": "Это САМАЯ БОЛЬШАЯ игра в CS2! (30 vs 30)",
+   "clips": 3,
+   "parts": [
+    [
+     72.8,
+     127.0
+    ],
+    [
+     268.4,
+     306.4
+    ],
+    [
+     340.8,
+     391.6
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "1E78Fo5ufhA": {
+   "title": "Скрытые механики CS2 о которых ты не знал",
+   "clips": 3,
+   "parts": [
+    [
+     502.7,
+     560.5
+    ],
+    [
+     595.3,
+     640.4
+    ],
+    [
+     128.9,
+     178.4
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "sUS7Ncdkw3w": {
+   "title": "apEX - неудачник, который смог. История гения трэштока / CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "chIMKGnvSpU": {
+   "title": "molodoy — профиль игрока в CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "f7B-ZA1fUmE": {
+   "title": "НАС ЖДЁТ НОВАЯ ОПЕРАЦИЯ КС2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "vPw8Ar9HHmc": {
+   "title": "CS:GO - Самые смешные моменты №12 (Mr.Marmok)",
+   "clips": 1,
+   "parts": [
+    [
+     23.7,
+     51.4
+    ]
+   ],
+   "date": "2026-12-08"
+  },
+  "VIA8SvGvugE": {
+   "title": "0.001% CS2 МОМЕНТЫ",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "fyJEDmpv6JY": {
+   "title": "дора❤ (csgo fragmovie)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "N9pETBACetY": {
+   "title": "ТОПОВЫЕ КС2 ПРИКОЛЫ - УГАРАЕМ ПОД АПГРЕЙДЫ • Мемы КС 2 • Смешные Моменты КС 2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-08"
+  },
+  "6p1sygk6RtQ": {
+   "title": "IEM Krakow 2026 - CS2 Fragmovie",
+   "skip": "видео целиком на языке «en» (речь 67% времени)",
+   "date": "2026-12-08"
+  },
+  "O2GApTZYm2s": {
+   "title": "КАК ПОДНЯТЬ ЭЛО НА FACEIT В 2026 ГОДУ",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "Jw7z96BB3qo": {
+   "title": "КАК Я АПНУЛ 3.000 ELO В ОДИНОЧКУ (CS2)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "3nyLNEMoZHE": {
+   "title": "Советы для поднятия эло - гайд от 4500 эло",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "CwEamiSW3MM": {
+   "title": "Самые крутые клатчи профессионалов в ситуациях 1 на 5 (CS2)",
+   "skip": "видео целиком на языке «en» (речь 77% времени)",
+   "date": "2026-12-09"
+  },
+  "y52IENSi3is": {
+   "title": "AWP DEMON 👹 [𝗔𝗙𝗧𝗘𝗥 𝗗𝗔𝗥𝗞] 🌌 CS2 Montage",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "QQ7VGvS_XlY": {
+   "title": "ПОЛНАЯ НАСТРОЙКА ПК для КС2 (фикс ms, ping, fps, inputlag)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "JaqvFeM2pmA": {
+   "title": "ME VS 5 AI: WHO INVESTS BETTER IN CS2? AI Experiments | Week 1",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "9ex54655q5k": {
+   "title": "ONE TAP | CS2 AWP Montage",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "p1RWFal1LWo": {
+   "title": "НАСТРОЙКА КОМПЬЮТЕРА, МЫШИ, NVIDIA И САМОЙ CS2 от 4300 ELO",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "AOfjhVdJx5k": {
+   "title": "Where Have You Been – CS2 MONTAGE 🌙 [4K]",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "UIjCiaGjf9Q": {
+   "title": "30 ВЕЩЕЙ, Которые ТЫ ДЕЛАЛ НЕ ПРАВИЛЬНО в CS2!",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "-Q94iBHC54U": {
+   "title": "Experiments in CS2 That Will Surprise You",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "rVmwswKQo0k": {
+   "title": "Что скрыто за пределами карт CS2",
+   "clips": 3,
+   "parts": [
+    [
+     644.7,
+     682.2
+    ],
+    [
+     109.0,
+     132.0
+    ],
+    [
+     584.5,
+     631.5
+    ]
+   ],
+   "date": "2026-12-09"
+  },
+  "VSVu9Eda6Zc": {
+   "title": "CS2 FACEIT DUEL: STROGO & SKYWHYWALKER vs KYOUSUKE",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "_oB8qCuDMbU": {
+   "title": "Кручусь, Верчусь в CS2",
+   "clips": 2,
+   "parts": [
+    [
+     284.5,
+     320.4
+    ],
+    [
+     159.4,
+     199.0
+    ]
+   ],
+   "date": "2026-12-09"
+  },
+  "txziBOiqabM": {
+   "title": "😱КАК Counter-Strike СТАЛ ИЗВЕСТНЫМ 1998-2020 , ТЫ ОФИГЕЕШЬ !!!",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "sC-gJS9BDYw": {
+   "title": "БЕЗУМНЫЕ МОМЕНТЫ С VAC 2 | ОСНОВНЫЕ МОМЕНТЫ NOCRIES В CS2 (FACEIT УРОВЕНЬ 10)",
+   "skip": "видео целиком на языке «en» (речь 65% времени)",
+   "date": "2026-12-09"
+  },
+  "q6GFsTb12qs": {
+   "title": "НЕВЕРОЯТНЫЕ МОМЕНТЫ С ШАНСОМ 0.001%! - ЛУЧШИЕ МОМЕНТЫ CS2 #175",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "EDXDxyY_xCA": {
+   "title": "10.000 ЧАСОВ ТРЕНИРОВАЛ ВАНТАПЫ В 2025 ( CS2 )",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "mQ6CThjcfzc": {
+   "title": "САМЫЙ ВАЖНЫЙ ГАЙД ДЛЯ АВП - ДАСТ2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "hvVyFakMXR0": {
+   "title": "AROWICE & STELE — CS2 Montage",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "E6I6_UCLZvM": {
+   "title": "НИКО ИГРАЕТ В КС 2!",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "dIPOGZfe5Fc": {
+   "title": "THE BEST AWP GUIDE AND TRAINING IN CS2 | HOW TO PLAY WITH AWP IN CS2?",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-09"
+  },
+  "-FNJ0--05Kk": {
+   "title": "ПУТЬ В ТОП 100 KZ - НО Я ПРОШЁЛ МАЙНКРАФТ В КС2?",
+   "clips": 1,
+   "parts": [
+    [
+     817.3,
+     860.5
+    ]
+   ],
+   "date": "2026-12-09"
   }
  },
- "paused": true,
- "paused_cmd_at": 1796848374.4075334
+ "webcam_channels": {
+  "Игорь Линк": 1,
+  "Делайт": 2,
+  "Kuro": 1,
+  "gamewadafaq": 2,
+  "БРИГАДА ТВИЧА": 1,
+  "Winline Counter-Strike 2 Highlights": 3,
+  "MoreGames": 2,
+  "JhinX x RUSH BEE ": 2,
+  "CSGOLAB": 2,
+  "NadeKing На Русском": 1,
+  "САНЁК тот самый": 2,
+  "River Play": 1,
+  "St3dy": 2,
+  "BreeL": 1,
+  "Даинот": 1,
+  "StopGame": 1,
+  "PESTO CS2": 1,
+  "Бёрн (CS2)": 2,
+  "диманчек": 1,
+  "Нарезки Строго": 1,
+  "ALIENN ACADEMY": 1
+ },
+ "clips": {
+  "kDmMrWa6pdQ_385": {
+   "title": "БЕСКОНЕЧНАЯ ПЕРЕЗАРЯДКА В CS2 КОТОРАЯ СТАЛА ИМБОЙ",
+   "src": "https://www.youtube.com/watch?v=kDmMrWa6pdQ",
+   "channel": "Aveo",
+   "start": 385.8,
+   "dur": 36.0,
+   "score": 7.8,
+   "kind": "highlight",
+   "what": "Гениальная тактика в раунде, где при перезарядке одного игрока перезаряжаются все",
+   "feeling": "Угарный ролик с необычной фишкой в CS2, все оценили идею с бесконечной перезарядкой.",
+   "msg_id": 118,
+   "date": "2026-12-07 20:52",
+   "posted_at": "2026-12-07 21:31",
+   "ask_ids": [
+    122,
+    123
+   ],
+   "tiktok": "https://vt.tiktok.com/ZSsw9PYGC/",
+   "stats": {
+    "views": 336,
+    "likes": 5,
+    "comments": 0,
+    "shares": 0,
+    "at": "2026-12-09 19:20"
+   }
+  },
+  "kDmMrWa6pdQ_799": {
+   "title": "ГДЕ У НИХ ХИТБОКСЫ В CS2",
+   "src": "https://www.youtube.com/watch?v=kDmMrWa6pdQ",
+   "channel": "Aveo",
+   "start": 799.1,
+   "dur": 40.6,
+   "score": 8.0,
+   "kind": "хайлайт",
+   "what": "Игроки пытаются попасть по противникам в кастомном режиме с рандомным хитбоксом",
+   "feeling": "Эмоциональный угар про баги и хитбоксы в CS2, всем зашло.",
+   "msg_id": 120,
+   "date": "2026-12-07 20:53"
+  },
+  "wJu-HgKqs7c_396": {
+   "title": "СМЕШНЫЕ МОМЕНТЫ В CS2 КОТОРЫЕ ПОВЕРГНУТ В ШОК",
+   "src": "https://www.youtube.com/watch?v=wJu-HgKqs7c",
+   "channel": "директор",
+   "start": 396.3,
+   "dur": 27.1,
+   "score": 7.8,
+   "kind": "эйс",
+   "what": "Жесткий раскид и серия фрагов с дигла в верхнем туннеле",
+   "feeling": "Весёлый момент с мемом в конце затащил, все досмотрели.",
+   "msg_id": 126,
+   "date": "2026-12-08 07:25"
+  },
+  "wJu-HgKqs7c_1145": {
+   "title": "ЖЕСТКИЙ РАУНД В CS2 КОТОРЫЙ УДИВИТ КАЖДОГО",
+   "src": "https://www.youtube.com/watch?v=wJu-HgKqs7c",
+   "channel": "директор",
+   "start": 1145.8,
+   "dur": 50.6,
+   "score": 7.8,
+   "kind": "фраг-мувик",
+   "what": "Красивые фраги под забавный комментарий",
+   "feeling": "Угарный мувик с крутыми фрагами, большинство досмотрело.",
+   "msg_id": 128,
+   "date": "2026-12-08 07:27"
+  },
+  "Ps6-CqdLCro_598": {
+   "title": "БЕЗУМНЫЕ НОУСКОПЫ В CS2 КОТОРЫЕ ШОКИРУЮТ",
+   "src": "https://www.youtube.com/watch?v=Ps6-CqdLCro",
+   "channel": "Tweek",
+   "start": 598.8,
+   "dur": 53.6,
+   "score": 8.0,
+   "kind": "хайлайт",
+   "what": "Серия нереальных ноускопов с AWP на Mirage",
+   "feeling": "Бодрая нарезка безумных ноускопов, держит темп от начала до конца.",
+   "msg_id": 131,
+   "date": "2026-12-08 10:17"
+  },
+  "Ps6-CqdLCro_179": {
+   "title": "ЖЁСТКИЕ НОУСКОПЫ ОТ ВАДИКА",
+   "src": "https://www.youtube.com/watch?v=Ps6-CqdLCro",
+   "channel": "Tweek",
+   "start": 179.8,
+   "dur": 54.3,
+   "score": 8.0,
+   "kind": "хайлайт",
+   "what": "Бешеная серия ноускопов с АВП под музыку и реакция тиммейтов",
+   "feeling": "Отличная динамичная нарезка с жёсткими ноускопами и живыми эмоциями друзей, досмотрели все!",
+   "msg_id": 133,
+   "date": "2026-12-08 10:19"
+  },
+  "dr8bOh8UCfg_52": {
+   "title": "РЕЙТИНГ КАРТ В CS2 ПО СЛОЖНОСТИ ОТ ДАСТА",
+   "src": "https://www.youtube.com/watch?v=dr8bOh8UCfg",
+   "channel": "Очковский",
+   "start": 52.6,
+   "dur": 57.9,
+   "score": 8.2,
+   "kind": "обзор",
+   "what": "Топ-11 самых популярных карт в CS: от простых к сложным",
+   "feeling": "Познавательный видеоролик про карты в CS2, зашел всей группе.",
+   "msg_id": 136,
+   "date": "2026-12-08 11:34"
+  },
+  "wN1NjljXdlA_378": {
+   "title": "ЛУЧШИЙ ЗАЩИТНИК КУР В CS2",
+   "src": "https://www.youtube.com/watch?v=wN1NjljXdlA",
+   "channel": "YKCUL",
+   "start": 378.8,
+   "dur": 37.6,
+   "score": 8.5,
+   "kind": "смешное",
+   "what": "Игрок приручает курицу на Inferno за секунды до взрыва бомбы C4.",
+   "feeling": "Очень душевный и смешной мем про спасение курочек в CS2, понравится абсолютно всем.",
+   "msg_id": 139,
+   "date": "2026-12-08 13:11"
+  },
+  "wN1NjljXdlA_212": {
+   "title": "СМЕШНЫЕ МОМЕНТЫ В CS2 КОТОРЫЕ ПОВЕРГНУТ В ШОК",
+   "src": "https://www.youtube.com/watch?v=wN1NjljXdlA",
+   "channel": "YKCUL",
+   "start": 212.8,
+   "dur": 36.6,
+   "score": 7.5,
+   "kind": "смешное",
+   "what": "Угарный фаил на Nuke с паркурящим противником и дуэлью на тазерах под скримеры.",
+   "feeling": "Весёлая нарезка угарных моментов из CS2, зашла на ура.",
+   "msg_id": 141,
+   "date": "2026-12-08 13:13"
+  },
+  "So2lDa2aSG4_72": {
+   "title": "ТАКТИКА 10 НА 10 В CS2 ВЫШЛА ИЗ ПОД КОНТРОЛЯ",
+   "src": "https://www.youtube.com/watch?v=So2lDa2aSG4",
+   "channel": "NadeKing На Русском",
+   "start": 72.8,
+   "dur": 54.2,
+   "score": 8.0,
+   "kind": "хайлайт",
+   "what": "Массированная атака 30 игроков на плент A в CS2 с морем дымов и пулеметным хаосом",
+   "feeling": "Дикий хаос 10 на 10 и угарные реплики игроков затянули всю команду до конца.",
+   "msg_id": 144,
+   "date": "2026-12-08 15:41"
+  },
+  "So2lDa2aSG4_268": {
+   "title": "10 ЧЕЛОВЕК ТОЛПОЙ ПОШЛИ НА МИД",
+   "src": "https://www.youtube.com/watch?v=So2lDa2aSG4",
+   "channel": "NadeKing На Русском",
+   "start": 268.4,
+   "dur": 38.0,
+   "score": 8.0,
+   "kind": "хайлайт",
+   "what": "Эпичная битва 30 на 30 на миду Mirage с финальным убийством из Зевса",
+   "feeling": "Веселый и хаотичный ролик с масс-замесом, смотрится легко и на одном дыхании.",
+   "msg_id": 146,
+   "date": "2026-12-08 15:42"
+  },
+  "So2lDa2aSG4_340": {
+   "title": "ТИПИЧНЫЙ РАУНД В CS2",
+   "src": "https://www.youtube.com/watch?v=So2lDa2aSG4",
+   "channel": "NadeKing На Русском",
+   "start": 340.8,
+   "dur": 50.8,
+   "score": 8.2,
+   "kind": "смешное",
+   "what": "Комедийная оборона плента Б 30 игроками и давка в окне на Mirage",
+   "feeling": "Отличная рофляная подборка с озвучкой, которая держит внимание юмором до самого конца.",
+   "msg_id": 148,
+   "date": "2026-12-08 15:44"
+  },
+  "1E78Fo5ufhA_502": {
+   "title": "КАК CS:GO СЛУЧАЙНО ПОЯВИЛАСЬ ИЗ CSS",
+   "src": "https://www.youtube.com/watch?v=1E78Fo5ufhA",
+   "channel": "DepoSit",
+   "start": 502.7,
+   "dur": 57.8,
+   "score": 8.5,
+   "kind": "баг",
+   "what": "Баг с записью демок при взрыве дымовой гранаты в CS2",
+   "feeling": "Интересный исторический экскурс, все досмотрели с удовольствием.",
+   "msg_id": 150,
+   "date": "2026-12-08 16:10"
+  },
+  "1E78Fo5ufhA_595": {
+   "title": "СЕКРЕТНЫЙ ЛОР КАРТЫ БАНК В CS2",
+   "src": "https://www.youtube.com/watch?v=1E78Fo5ufhA",
+   "channel": "DepoSit",
+   "start": 595.3,
+   "dur": 45.1,
+   "score": 8.5,
+   "kind": "обзор",
+   "what": "Секретные пасхалки и сюжетная связь карты Bank в CS:GO с игрой PayDay",
+   "feeling": "Удивительный лор и пасхалки затянули всех с первой секунды.",
+   "msg_id": 152,
+   "date": "2026-12-08 16:12"
+  },
+  "1E78Fo5ufhA_128": {
+   "title": "СЕКРЕТНЫЙ ГОЛУБЬ КОТОРЫЙ СЛОМАЛ ФОЛЕНУ РАУНД",
+   "src": "https://www.youtube.com/watch?v=1E78Fo5ufhA",
+   "channel": "DepoSit",
+   "start": 128.9,
+   "dur": 49.5,
+   "score": 8.5,
+   "kind": "гекфол/фишка",
+   "what": "Почему из CS2 пропали голуби с карты Train",
+   "feeling": "Угарный инсайт про голубей в CS2, все досмотрели с интересом.",
+   "msg_id": 154,
+   "date": "2026-12-08 16:13"
+  },
+  "vPw8Ar9HHmc_23": {
+   "title": "ГАТУВАТЬ КОГДА В СТРАХЕ ОСТАЛСЯ ОДИН В КЛАТЧЕ",
+   "src": "https://www.youtube.com/watch?v=vPw8Ar9HHmc",
+   "channel": "Mormo",
+   "start": 23.7,
+   "dur": 27.7,
+   "score": 8.2,
+   "kind": "клатч",
+   "what": "Напряженный клатч с фейком на пленте",
+   "feeling": "Весёлый и жизненный ролик про панику в клатче, всем зашёл юмор.",
+   "msg_id": 156,
+   "date": "2026-12-08 19:22"
+  },
+  "rVmwswKQo0k_644": {
+   "title": "СЕКРЕТ КАРТЫ В CS2 ШОКИРОВАЛ ВСЕХ",
+   "src": "https://www.youtube.com/watch?v=rVmwswKQo0k",
+   "channel": "DepoSit",
+   "start": 644.7,
+   "dur": 37.4,
+   "score": 8.0,
+   "kind": "смешное",
+   "what": "Полёт к самым дальним горам Vertigo через Source 2 Viewer и эпичная мемная развязка",
+   "feeling": "Забавный мемный ролик с неожиданной концовкой, который удерживает внимание до самого конца.",
+   "msg_id": 163,
+   "date": "2026-12-09 14:16"
+  },
+  "rVmwswKQo0k_108": {
+   "title": "ПЛОСКАЯ ЛУНА В CS2",
+   "src": "https://www.youtube.com/watch?v=rVmwswKQo0k",
+   "channel": "DepoSit",
+   "start": 109.0,
+   "dur": 23.0,
+   "score": 7.5,
+   "kind": "обзор",
+   "what": "Секрет солнца и луны на картах в CS:GO и CS2",
+   "feeling": "Любопытный и наглядный разбор движка, момент с плоской луной держит интерес до конца.",
+   "msg_id": 165,
+   "date": "2026-12-09 14:17"
+  },
+  "rVmwswKQo0k_584": {
+   "title": "СЕКРЕТЫ КАРТЫ VERTIGO В CS2",
+   "src": "https://www.youtube.com/watch?v=rVmwswKQo0k",
+   "channel": "DepoSit",
+   "start": 584.5,
+   "dur": 47.0,
+   "score": 7.8,
+   "kind": "обзор",
+   "what": "Скрытые кольца декораций и секретная карта Skybox 2 на Vertigo в CS2",
+   "feeling": "Интересный и наглядный познавательный ролик про секреты карт CS2, удерживает внимание до конца.",
+   "msg_id": 167,
+   "date": "2026-12-09 14:18"
+  },
+  "_oB8qCuDMbU_284": {
+   "title": "КЛАТЧ ПОСЛЕ СЛЕПОЙ ФЛЕШКИ ТИММЕЙТА",
+   "src": "https://www.youtube.com/watch?v=_oB8qCuDMbU",
+   "channel": "Marmok",
+   "start": 284.5,
+   "dur": 35.9,
+   "score": 8.0,
+   "kind": "хайлайт",
+   "what": "Забавный и успешный штурм плента после неудачной флешки тиммейта",
+   "feeling": "Угарный и динамичный нарез с крутой речью игрока, заходит отлично.",
+   "msg_id": 169,
+   "date": "2026-12-09 16:21"
+  },
+  "_oB8qCuDMbU_159": {
+   "title": "ЛУЧШИЙ БАСКЕТБОЛ С БОМБОЙ В CS2",
+   "src": "https://www.youtube.com/watch?v=_oB8qCuDMbU",
+   "channel": "Marmok",
+   "start": 159.4,
+   "dur": 39.5,
+   "score": 8.0,
+   "kind": "смешное",
+   "what": "Угарный момент с бомбой в руках и безумная перестрелка на пленте",
+   "feeling": "Угарный момент с бомбой-баскетболом и озвучкой, все досмотрели до конца.",
+   "msg_id": 171,
+   "date": "2026-12-09 16:22"
+  },
+  "-FNJ0--05Kk_817": {
+   "title": "СИМУЛЯТОР ЖИЗНИ В CS2 КОТОРЫЙ ПОВЕРГ В ШОК",
+   "src": "https://www.youtube.com/watch?v=-FNJ0--05Kk",
+   "channel": "wefaith",
+   "start": 817.3,
+   "dur": 43.2,
+   "score": 7.8,
+   "kind": "обзор",
+   "what": "Казино и мини-игры на карте KZ",
+   "feeling": "Угарный обзор шизоидной карты в CS2 с казино и квартирами, всем зашло.",
+   "msg_id": 174,
+   "date": "2026-12-09 19:20"
+  }
+ },
+ "tg_offset": 172174722
 }
