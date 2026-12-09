@@ -78,6 +78,9 @@ def merge(dst: dict, src: dict) -> bool:
                 if d.get(k) != v:
                     d[k] = v
                     changed = True
+    if float(src.get("paused_cmd_at", 0)) > float(dst.get("paused_cmd_at", 0)):   # «пауза»/«старт» во время пачки
+        dst["paused"], dst["paused_cmd_at"] = src.get("paused", False), src["paused_cmd_at"]
+        changed = True
     if int(src.get("tg_offset", 0)) > int(dst.get("tg_offset", 0)):
         dst["tg_offset"] = src["tg_offset"]
         changed = True
@@ -151,6 +154,10 @@ def handle(state: dict, clips: dict, u: dict) -> None:
     if str(m.get("chat", {}).get("id")) != chat_id() or not m.get("text"):
         return
     text = m["text"].strip()
+    cmd = text.lower().strip(" !./")
+    if cmd in PAUSE_WORDS or cmd in RESUME_WORDS or cmd in QUEUE_WORDS:
+        command(state, cmd, m["message_id"])
+        return
     reply = (m.get("reply_to_message") or {}).get("message_id")
     cid = _clip_by_msg(state, reply) if reply else ""
     wait = state.get("awaiting") or {}
@@ -172,6 +179,29 @@ def handle(state: dict, clips: dict, u: dict) -> None:
         clips[cid]["bad_reason"] = text[:300]
         state.pop("awaiting", None)
         say("Понял, учту 👌", m["message_id"])
+
+
+PAUSE_WORDS = {"пауза", "стоп", "pause", "stop"}
+RESUME_WORDS = {"старт", "продолжить", "продолжай", "возобнови", "resume"}
+QUEUE_WORDS = {"очередь", "queue"}
+
+
+def command(state: dict, cmd: str, msg_id: int) -> None:
+    """Команды хозяина: «пауза» — готовить ролики в очередь без отправки, «старт» — снова присылать (сначала из
+    очереди, с текущим баннером), «очередь» — сколько ждёт."""
+    q = state.get("queue") or []
+    if cmd in PAUSE_WORDS:
+        state["paused"], state["paused_cmd_at"] = True, time.time()
+        say(f"⏸ Пауза. Ролики не присылаю, а готовлю в очередь (сейчас в ней {len(q)}). "
+            "Напиши «старт», когда будет новый баннер.", msg_id)
+    elif cmd in RESUME_WORDS:
+        state["paused"], state["paused_cmd_at"] = False, time.time()
+        say(f"▶️ Продолжаю. В ближайшую пачку (09, 12, 15, 18, 21 по Киеву) сначала смонтирую ролики из очереди "
+            f"({len(q)}) с текущим баннером. Срочно — Actions → Run workflow.", msg_id)
+    else:
+        top = "\n".join(f"• {str(x.get('title', ''))[:60]} ({x.get('score', '?')})" for x in q[:10])
+        say(f"{'⏸ Пауза' if state.get('paused') else '▶️ Работаю'}. В очереди {len(q)} ролик(ов)."
+            + (f"\n\n{top}" if top else ""), msg_id)
 
 
 def _hours_since(stamp: str) -> float:

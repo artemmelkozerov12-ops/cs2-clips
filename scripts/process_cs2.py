@@ -483,6 +483,8 @@ VERDICT_SCHEMA = {"type": "object",
                           "properties": {"at": {"type": "number"}, "text": {"type": "string"}}}},
                       "title": {"type": "string"}, "description": {"type": "string"}}}
 
+PAUSED = False   # пауза: state["paused"] (команды «пауза»/«старт» в Telegram) — готовим в очередь, не отправляем
+QUEUE_MAX = 40   # сколько роликов держать в очереди на паузе (лучшие по оценке)
 TASTE = ""   # правила «что заходит у этого автора» — выучены по статистике TikTok и оценкам (feedback.learn)
 
 
@@ -1173,51 +1175,92 @@ def make_clips(src: dict, source: Path, ai: AI, need: int, lo: float, hi: float,
                            "what": str(c.get("what", ""))[:120], "kind": str(c.get("kind", ""))[:30], "title": str(v.get("title") or FALLBACK_TITLE),
                            "description": str(v.get("description") or ""), "feeling": str(v.get("feeling") or "")})
 
+    if PAUSED:   # пауза (меняют баннер): не монтируем, а кладём «рецепт» ролика в очередь — смонтируем после «старт»
+        for c in chosen:
+            words = [w for s in segs for w in s.get("words") or [] if w[1] > c["start"] and w[0] < c["end"] and w[2]]
+            src.setdefault("queued", []).append({
+                **c, "cid": clip_id(src["id"], c["start"]), "words": words, "queued_at": time.strftime("%Y-%m-%d %H:%M"),
+                "src": {k: src.get(k) or "" for k in ("id", "url", "title", "channel")}})
+        log(f"   ⏸ пауза: {len(chosen)} ролик(ов) — в очередь (смонтирую после «старт»)")
+        return len(chosen), [[round(c["start"], 1), round(c["end"], 1)] for c in chosen]
+
     made, used = 0, []
-    channel = src.get("channel") or ""
     for c in chosen:
         n = done + made + 1
         try:
-            dur = c["end"] - c["start"]
-            log(f"Клип {n}: {tc(c['start'])}–{tc(c['end'])} ({dur:.0f} с), «{c['title'].replace('*', '')}»")
-            subs = make_subs(segs, c["start"], c["end"], font_path(), TEMP / f"clip{n}.ass") if SUBTITLES else None
-            credit = f"автор: {channel}" if channel and CREDIT_ON_VIDEO else ""
-            out = render(source, c["start"], dur, c["title"], OUTPUT / f"cs2_clip_{n:02d}.mp4", banner_position,
-                         subs, credit, c.get("punch"), c.get("cover"), c.get("callouts"))
-            desc = c["description"] or ""
-            if "#cs2" not in desc:
-                desc = f"{desc}\n\n{HASHTAGS}".strip()
-            author = f"\n\nавтор: {channel}" if channel and CREDIT_IN_CAPTION else ""
-            caption = f"{c['title'].replace('*', '')}\n\n{desc}{author}"   # звёздочки — только для цвета на видео
-            note = f"\n\n🔗 исходник: {src['url']}"   # только для тебя, в пост не копировать
-            note += f"\n\n💬 ИИ как зритель: {c['feeling']}" if c.get("feeling") else ""
-            (OUTPUT / f"cs2_clip_{n:02d}.txt").write_text(caption + note + "\n", encoding="utf-8")
-            cid = clip_id(src["id"], c["start"])
-            srt = make_srt(segs, c["start"], c["end"], OUTPUT / f"cs2_clip_{n:02d}.srt")
-            panel = " · ".join(f"{str(x.get('who', ''))[:12]} {num(x.get('score')):.0f}" for x in c.get("panel") or [])
-            if panel:
-                note += f"\n👥 фокус-группа: {panel}"
-            msg_id = 0
-            if send:
-                msg_id = send_video(out, caption + note, cid)   # «исходник», «ИИ», «фокус-группа» — только для тебя
-                log("   отправлен в Telegram")
-                if srt:
-                    try:
-                        send_document(srt, "Субтитры к ролику выше: таймкоды уже с учётом баннера. "
-                                           "Можно поправить и загрузить в CapCut.", msg_id)
-                    except Exception as e:
-                        log(f"   субтитры не отправились: {e}")
-            src.setdefault("clips_meta", {})[cid] = {
-                "title": c["title"].replace("*", ""), "src": src["url"], "channel": channel,
-                "start": round(c["start"], 1), "dur": round(dur, 1), "score": c.get("score"),
-                "kind": c.get("kind", ""), "what": c.get("what", ""), "feeling": c.get("feeling", "")[:200],
-                "msg_id": msg_id, "date": time.strftime("%Y-%m-%d %H:%M")}
+            meta = produce(c, src, source, segs, n, banner_position, send)
+            src.setdefault("clips_meta", {})[meta.pop("cid")] = meta
             made += 1
             used.append([round(c["start"], 1), round(c["end"], 1)])
         except Exception as e:
             failed.append(f"клип {n}: {redact(str(e))[:300]}")
             log(f"   ОШИБКА клипа {n}: {e}\n{traceback.format_exc(limit=2)}")
     return made, used
+
+
+def produce(c: dict, src: dict, source: Path, segs: list[dict], n: int, banner_position: str, send: bool) -> dict:
+    """Монтаж одного ролика + отправка (ролик с кнопками, следом субтитры .srt). → сведения для реестра роликов.
+    segs — фразы Whisper (или [{"words": [...]}] для ролика из очереди)."""
+    channel = src.get("channel") or ""
+    dur = c["end"] - c["start"]
+    log(f"Клип {n}: {tc(c['start'])}–{tc(c['end'])} ({dur:.0f} с), «{c['title'].replace('*', '')}»")
+    subs = make_subs(segs, c["start"], c["end"], font_path(), TEMP / f"clip{n}.ass") if SUBTITLES else None
+    credit = f"автор: {channel}" if channel and CREDIT_ON_VIDEO else ""
+    out = render(source, c["start"], dur, c["title"], OUTPUT / f"cs2_clip_{n:02d}.mp4", banner_position,
+                 subs, credit, c.get("punch"), c.get("cover"), [tuple(x) for x in c.get("callouts") or []])
+    desc = c.get("description") or ""
+    if "#cs2" not in desc:
+        desc = f"{desc}\n\n{HASHTAGS}".strip()
+    author = f"\n\nавтор: {channel}" if channel and CREDIT_IN_CAPTION else ""
+    caption = f"{c['title'].replace('*', '')}\n\n{desc}{author}"   # звёздочки — только для цвета на видео
+    note = f"\n\n🔗 исходник: {src['url']}"   # только для тебя, в пост не копировать
+    note += f"\n\n💬 ИИ как зритель: {c['feeling']}" if c.get("feeling") else ""
+    panel = " · ".join(f"{str(x.get('who', ''))[:12]} {num(x.get('score')):.0f}" for x in c.get("panel") or [])
+    if panel:
+        note += f"\n👥 фокус-группа: {panel}"
+    (OUTPUT / f"cs2_clip_{n:02d}.txt").write_text(caption + note + "\n", encoding="utf-8")
+    cid = c.get("cid") or clip_id(src["id"], c["start"])
+    srt = make_srt(segs, c["start"], c["end"], OUTPUT / f"cs2_clip_{n:02d}.srt")
+    msg_id = 0
+    if send:
+        msg_id = send_video(out, caption + note, cid)   # «исходник», «ИИ», «фокус-группа» — только для тебя
+        log("   отправлен в Telegram")
+        if srt:
+            try:
+                send_document(srt, "Субтитры к ролику выше: таймкоды уже с учётом баннера. "
+                                   "Можно поправить и загрузить в CapCut.", msg_id)
+            except Exception as e:
+                log(f"   субтитры не отправились: {e}")
+    return {"cid": cid, "title": c["title"].replace("*", ""), "src": src["url"], "channel": channel,
+            "start": round(c["start"], 1), "dur": round(dur, 1), "score": c.get("score"),
+            "kind": c.get("kind", ""), "what": c.get("what", ""), "feeling": (c.get("feeling") or "")[:200],
+            "msg_id": msg_id, "date": time.strftime("%Y-%m-%d %H:%M")}
+
+
+def drain_queue(state: dict, count: int, banner_position: str, send: bool, failed: list[str]) -> int:
+    """После паузы: монтирует и отправляет ролики из очереди (лучшие по оценке), каждое видео качает один раз."""
+    queue = sorted(state.get("queue") or [], key=lambda q: num(q.get("score")), reverse=True)
+    if not queue:
+        return 0
+    log(f"Очередь: {len(queue)} ролик(ов) — сначала монтирую из неё (с текущим баннером)")
+    done, cache = 0, {}
+    while queue and done < count and time.time() - T0 < TIME_BUDGET:
+        item = queue.pop(0)
+        src = dict(item.get("src") or {})
+        try:
+            if src.get("id") not in cache:
+                cache.clear()
+                cache[src.get("id")] = download(src["url"])[0]
+            meta = produce(item, src, cache[src.get("id")], [{"words": item.get("words") or []}], done + 1,
+                           banner_position, send)
+            state.setdefault("clips", {})[meta.pop("cid")] = meta
+            done += 1
+        except Exception as e:
+            failed.append(f"из очереди «{str(item.get('title', ''))[:40]}»: {redact(str(e))[:200]}")
+            log(f"   ОШИБКА ролика из очереди: {e}")
+        state["queue"] = queue
+        save_state(state)
+    return done
 
 
 def run_now_count() -> int:
@@ -1264,6 +1307,16 @@ def main() -> int:
     TASTE = "\n".join(f"- {r}" for r in (state.get("taste") or {}).get("rules") or [])
     if TASTE:
         log(f"Учитываю выученные правила: {len((state.get('taste') or {}).get('rules') or [])}")
+    global PAUSED   # пауза: ролики готовятся в очередь, но не монтируются и не отправляются (команды «пауза»/«старт»)
+    PAUSED = bool(state.get("paused"))
+    done, failed = 0, []
+    if PAUSED:
+        log(f"⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней {len(state.get('queue') or [])})")
+    elif state.get("queue") and not (a.file or a.url.strip()):
+        done = drain_queue(state, count, a.banner_position, send, failed)
+        if done >= count:
+            log(f"Итог: готово {done} из {count} (из очереди, в ней осталось {len(state.get('queue') or [])})")
+            return 0
 
     if a.file:
         sources = [{"id": Path(a.file).name, "url": str(Path(a.file).resolve()), "title": Path(a.file).name}]
@@ -1288,8 +1341,8 @@ def main() -> int:
         for s in sources:
             log(f"   найдено: {s['title'][:70]} ({s['channel']}, {s['views']:,} просм.)")
 
-    if not find_banner():
-        msg = "баннера нет: положи assets/banner.mp4 или assets/banner.png в репозиторий — ролики пока без баннера"
+    if not find_banner() and not PAUSED:
+        msg ="баннера нет: положи assets/banner.mp4 или assets/banner.png в репозиторий — ролики пока без баннера"
         log(f"ВНИМАНИЕ: {msg}")
         if send:
             notify(f"⚠️ {msg}")
@@ -1304,7 +1357,6 @@ def main() -> int:
             return 2
         log("Нет GEMINI_API_KEY / OPENROUTER_API_KEY — отбора по сути не будет (только проверка монтажа)")
 
-    done, failed = 0, []
     for s in sources:
         if done >= count:
             break
@@ -1338,6 +1390,10 @@ def main() -> int:
             continue
         if s.get("clips_meta"):   # ролики — для кнопок «Выложено» и самообучения
             state.setdefault("clips", {}).update(s["clips_meta"])
+        if s.get("queued"):       # пауза: рецепты роликов — в очередь (без повторов, лучшие QUEUE_MAX)
+            have = {q.get("cid") for q in state.get("queue") or []}
+            queue = (state.get("queue") or []) + [q for q in s["queued"] if q["cid"] not in have]
+            state["queue"] = sorted(queue, key=lambda q: num(q.get("score")), reverse=True)[:QUEUE_MAX]
         if not a.file:
             state["videos"][s["id"]] = {"title": s["title"][:120], "clips": made, "parts": used,
                                         "date": time.strftime("%Y-%m-%d")}
@@ -1347,6 +1403,13 @@ def main() -> int:
                 log(f"   у канала «{s['channel']}» вебка (раз: {cams[s['channel']]})")
             save_state(state)
 
+    if PAUSED:
+        q = len(state.get("queue") or [])
+        log(f"Итог (пауза): в очередь {done}, всего в очереди {q}")
+        if send and done:
+            notify(f"⏸ Пауза: подготовил {done} ролик(ов) в очередь, всего ждёт {q}. Смонтирую с новым баннером, "
+                   "когда напишешь «старт».")
+        return 0
     log(f"Итог: готово {done} из {count}" + (f", ошибок: {len(failed)}" if failed else ""))
     if send and (failed or done < count):
         notify(f"⚠️ Готово {done} из {count}." + ("\nНе получилось:\n" + "\n".join(failed) if failed else "")
