@@ -1897,6 +1897,57 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-10"
+  },
+  "7FBCYlDwxvc": {
+   "title": "GERTOON - CS2 FRAGMOVIE  | SSG CS2 League S2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-10"
+  },
+  "7ZCoLeECexM": {
+   "title": "CS2 - Fragmovie",
+   "clips": 1,
+   "parts": [
+    [
+     15.0,
+     52.0
+    ]
+   ],
+   "date": "2026-12-10"
+  },
+  "dVG42sdk5_E": {
+   "title": "PRIME TIME | PERFECT AIM | CS2 FRAGMOVIE | 120 FPS",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-10"
+  },
+  "xAEHNqL4-48": {
+   "title": "Играю в кс2 напарники",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-10"
+  },
+  "fdqxKJdh4MQ": {
+   "title": "ФЕЙЛЫ И СМЕШНЫЕ МОМЕНТЫ ПРО ИГРОКОВ",
+   "skip": "видео целиком на языке «en» (речь 68% времени)",
+   "date": "2026-12-10"
+  },
+  "DQa7SQSggmo": {
+   "title": "История Team Spirit CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-10"
+  },
+  "4Ec2fJU4cIc": {
+   "title": "ФЕЙЛЫ И СМЕШНЫЕ МОМЕНТЫ В CS2",
+   "skip": "видео целиком на языке «en» (речь 50% времени)",
+   "date": "2026-12-10"
+  },
+  "E11dt4CfG3I": {
+   "title": "Alone  (cs2 fragmovie)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-10"
   }
  },
  "webcam_channels": {
@@ -1922,7 +1973,8 @@
   "Нарезки Строго": 1,
   "ALIENN ACADEMY": 2,
   "Schmidik": 1,
-  "Nostels": 1
+  "Nostels": 1,
+  "Steam Inventory Helper (RU)": 1
  },
  "clips": {
   "kDmMrWa6pdQ_385": {
@@ -2249,6 +2301,19 @@
    "feeling": "Уютный разбор пасхалок на инферно, зашло любителям секретов.",
    "msg_id": 185,
    "date": "2026-12-10 19:08"
+  },
+  "7ZCoLeECexM_15": {
+   "title": "ДИКИЕ ВАНТАПЫ КОТОРЫЕ ТЫ ДОЛЖЕН УВИДЕТЬ",
+   "src": "https://www.youtube.com/watch?v=7ZCoLeECexM",
+   "channel": "WiSaLTroNiX",
+   "start": 15.0,
+   "dur": 37.0,
+   "score": 7.5,
+   "kind": "мувик",
+   "what": "Динамичная подборка сочных вантапов с Deagle и ноускопов с AWP под энергичную музыку",
+   "feeling": "Динамичная нарезка сочных ваншотов под музыку, смотрится легко и бодро.",
+   "msg_id": 188,
+   "date": "2026-12-10 19:41"
   }
  },
  "tg_offset": 172174722
