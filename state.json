@@ -1719,6 +1719,40 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-10"
+  },
+  "7IQovBltvXk": {
+   "title": "ВСЕ СЕКРЕТЫ НОВОЙ КАРТЫ! ОБЗОР COBBLESTONE В CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-10"
+  },
+  "srkBso38TyI": {
+   "title": "Кто играет НАПАРНИКИ в CS2",
+   "clips": 1,
+   "parts": [
+    [
+     950.1,
+     1014.8
+    ]
+   ],
+   "date": "2026-12-10"
+  },
+  "TgAsLueH_IQ": {
+   "title": "КАК ИГРАЮТ В НАПАРНИКИ В CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-10"
+  },
+  "fofg6ek6-JU": {
+   "title": "5 ПРО-фишек для КАЖДОЙ карты в CS2",
+   "skip": "видео целиком на языке «en» (речь 100% времени)",
+   "date": "2026-12-10"
+  },
+  "XeH9lWm1rWo": {
+   "title": "COUNTER STRIKE MAPS DON'T MAKE ANY SENSE",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-10"
   }
  },
  "webcam_channels": {
@@ -2043,6 +2077,19 @@
    "feeling": "Угарный обзор шизоидной карты в CS2 с казино и квартирами, всем зашло.",
    "msg_id": 174,
    "date": "2026-12-09 19:20"
+  },
+  "srkBso38TyI_950": {
+   "title": "ПОДРУБИТЬ ИЛИ ТЕРПЕТЬ В CS2",
+   "src": "https://www.youtube.com/watch?v=srkBso38TyI",
+   "channel": "waywather",
+   "start": 950.1,
+   "dur": 64.7,
+   "score": 8.0,
+   "kind": "хайлайт",
+   "what": "Смешные моменты и общение с тиммейтом во время раунда",
+   "feeling": "Угарный ролик с классной озвучкой и мемами, все досмотрели до конца.",
+   "msg_id": 179,
+   "date": "2026-12-10 10:53"
   }
  },
  "tg_offset": 172174722
