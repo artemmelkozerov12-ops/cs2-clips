@@ -2158,6 +2158,41 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-11"
+  },
+  "Zy0nwYfHPQk": {
+   "title": "1 ФАКТ про КАЖДЫЙ НОЖ в КС2",
+   "clips": 1,
+   "parts": [
+    [
+     36.8,
+     81.8
+    ]
+   ],
+   "date": "2026-12-11"
+  },
+  "DmMxatIoI9k": {
+   "title": "🎯 CS2 AWP Montage x Você Na Mira",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "Csv6jQk3RpI": {
+   "title": "Bro Really Thought He Had It 💀 [cs2 Deagle montage]",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "c7lJN2f3R2k": {
+   "title": "CS2 Non-Stop AWP Flick Shot Montage (48 Kills) | 7 Min",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "CrZAJ-S7P9Y": {
+   "title": "CARNIVAL - CS2 Montage [1080P]",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
   }
  },
  "webcam_channels": {
@@ -2633,6 +2668,19 @@
    "feeling": "Бодрая нарезка фрагов с АВП под музыку — геймерам заходит отлично, но неиграющей аудитории быстро надоедает.",
    "msg_id": 207,
    "date": "2026-12-11 13:38"
+  },
+  "Zy0nwYfHPQk_36": {
+   "title": "САМЫЙ ДОРОГОЙ НОЖ В CS2 В РЕАЛЬНОЙ ЖИЗНИ",
+   "src": "https://www.youtube.com/watch?v=Zy0nwYfHPQk",
+   "channel": "диманчек",
+   "start": 36.8,
+   "dur": 45.0,
+   "score": 7.8,
+   "kind": "обзор",
+   "what": "Сколько стоили бы ножи из CS2 при производстве в реальной жизни",
+   "feeling": "Отличный познавательный контент с хорошей визуализацией и интересным фактом, удерживает от начала до конца.",
+   "msg_id": 210,
+   "date": "2026-12-11 18:11"
   }
  },
  "tg_offset": 172174722
