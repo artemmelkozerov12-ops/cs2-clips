@@ -2099,6 +2099,29 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-11"
+  },
+  "SaWyth3mVsM": {
+   "title": "GG ❤️ | мувик кс2 | fragmovie cs2",
+   "clips": 1,
+   "parts": [
+    [
+     15.0,
+     50.0
+    ]
+   ],
+   "date": "2026-12-11"
+  },
+  "ghHnNgrYJ5c": {
+   "title": "Я ДОЛЖЕН ВЫБИТЬ ВОЙ за 500 000 в КС2?! РАНДОМ ВЫБЕРАЕТ ЧТО МНЕ ДЕЛАТЬ! ЧЕЛЕНДЖ CS2 !",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "XM4Epaal-_o": {
+   "title": "Yu-Gi-Oh! Турнир Glorious Victors Case — Раунд 4 — Ryzeal Toons против Medius RoLaD Toons Pile",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
   }
  },
  "webcam_channels": {
@@ -2560,6 +2583,19 @@
    "feeling": "Азартное и позитивное видео с челленджем, которое держит интригу до самого конца.",
    "msg_id": 204,
    "date": "2026-12-11 13:23"
+  },
+  "SaWyth3mVsM_15": {
+   "title": "ЖЁСТКИЕ ФРАГИ С АВП НА МИДУ",
+   "src": "https://www.youtube.com/watch?v=SaWyth3mVsM",
+   "channel": "profix",
+   "start": 15.0,
+   "dur": 35.0,
+   "score": 7.5,
+   "kind": "мувик",
+   "what": "Сочная подборка прострелов и киллов с AWP на карте Dust 2 под биты",
+   "feeling": "Бодрая нарезка фрагов с АВП под музыку — геймерам заходит отлично, но неиграющей аудитории быстро надоедает.",
+   "msg_id": 207,
+   "date": "2026-12-11 13:38"
   }
  },
  "tg_offset": 172174722
