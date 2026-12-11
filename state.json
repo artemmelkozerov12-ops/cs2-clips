@@ -1948,6 +1948,58 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-10"
+  },
+  "YbZq8SJohBo": {
+   "title": "По одному багу на каждой карте в CS2",
+   "skip": "видео целиком на языке «en» (речь 94% времени)",
+   "date": "2026-12-11"
+  },
+  "h78HFxM-Nwk": {
+   "title": "UNBOXING THE MOST EXPENSIVE CS2 SKINS! RANDOM DETERMINES WHICH SKIN I UNBOX! MYCS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "ONTlK7PZtFI": {
+   "title": "DEKO В ПРАЙМЕ УНИЧТОЖАЕТ ФЕЙСИТ! - DEKO ПЫТАЕТСЯ ВЕРНУТЬ ТОП 1 ФЕЙСИТА! (CS 2) #deko #cs2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "7BWAno77Vwg": {
+   "title": "НОВЫЙ БАГ НА АНТИ-БАН СЛОМАЛ CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "miNgHQXOnOk": {
+   "title": "CS2, но каждый раунд СЮРПРИЗ!",
+   "clips": 1,
+   "parts": [
+    [
+     599.8,
+     626.4
+    ]
+   ],
+   "date": "2026-12-11"
+  },
+  "KC4_Tt8QhNQ": {
+   "title": "🐊ЗАЧЕМ ВАС ПРИГЛАШАЮТ РАНДОМЫ В КС2 ???🐊АКТУАЛЬНЫЙ СПОСОБ МОШЕННИЧЕСТВА КОТОРЫЙ СТАЛ ПОПУЛЯРНЫМ !!!🐊",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "caQ07KwVOvY": {
+   "title": "VALVE ВЕРНУЛИ ЛЕГЕНДАРНЫЙ БАГ СПУСТЯ 5 ЛЕТ (CS2)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
+  },
+  "HRgitWGCgu8": {
+   "title": "10 Crazy Mods That Change Every Round in CS2 / Random Mods in CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-11"
   }
  },
  "webcam_channels": {
@@ -1974,7 +2026,8 @@
   "ALIENN ACADEMY": 2,
   "Schmidik": 1,
   "Nostels": 1,
-  "Steam Inventory Helper (RU)": 1
+  "Steam Inventory Helper (RU)": 1,
+  "ФРАЙ": 1
  },
  "clips": {
   "kDmMrWa6pdQ_385": {
@@ -2314,6 +2367,19 @@
    "feeling": "Динамичная нарезка сочных ваншотов под музыку, смотрится легко и бодро.",
    "msg_id": 188,
    "date": "2026-12-10 19:41"
+  },
+  "miNgHQXOnOk_599": {
+   "title": "НЕРВНЫЙ РАУНД КОТОРЫЙ РЕШИЛ ВСЁ",
+   "src": "https://www.youtube.com/watch?v=miNgHQXOnOk",
+   "channel": "NadeKing На Русском",
+   "start": 599.8,
+   "dur": 26.6,
+   "score": 8.2,
+   "kind": "хайлайт",
+   "what": "Матч на последнем раунде с пушем в нижнюю темку и победным разменом",
+   "feeling": "Угарный замес, все досмотрели до конца и оценили экшн.",
+   "msg_id": 190,
+   "date": "2026-12-11 07:19"
   }
  },
  "tg_offset": 172174722
