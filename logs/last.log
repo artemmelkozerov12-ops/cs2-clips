@@ -1,3 +1,15 @@
+16:41:28 Ищу на YouTube видео про CS2…
+16:41:29    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+16:41:45    найдено: SILENT RELOAD AND NEW SHOOTING MECHANICS — CS2 UPDATE (САШКА, 84,534 просм.)
+16:41:46 Видео: SILENT RELOAD AND NEW SHOOTING MECHANICS — CS2 UPDATE
+16:42:02    6.4 мин, автор: САШКА
+16:42:02    расшифровка речи (Whisper base)…
+[0;93m2026-12-12 16:42:04.068156920 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+16:42:05    язык видео: ru (99%)
+16:42:27    фраз: 162, 25 с
+16:43:38    разведка 0:00–6:26 (gemini-3.5-flash, ключ 1): кандидатов 0
+16:43:38    кандидатов: 0
+16:43:38 Итог: готово 0 из 3
 19:00:00 Ищу на YouTube видео про CS2…
 19:00:00    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
 19:00:15    найдено: Top 20 CS2 Players of 2024 - Fragmovie (Virre CS2, 901,545 просм.)
@@ -40,3 +52,4 @@
 19:09:29    разведка 10:00–13:38 (gemini-3.5-flash, ключ 2): кандидатов 0
 19:09:29    кандидатов: 0
 19:09:29 Итог: готово 1 из 3
+
