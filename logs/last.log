@@ -1,3 +1,21 @@
+10:44:52 Ищу на YouTube видео про CS2…
+10:44:52    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+10:45:07    найдено: M0NESY И SH1RO ИГРАЮТ НАПАРНИКИ 2x2! МОНЕСИ И ШИРО УГАРАЮТ НА ГЛОБАЛАХ (FASTOV 2, 447,250 просм.)
+10:45:07 Видео: M0NESY И SH1RO ИГРАЮТ НАПАРНИКИ 2x2! МОНЕСИ И ШИРО УГАРАЮТ НА ГЛОБАЛАХ В НАПАРНИ
+10:45:21    16.7 мин, автор: FASTOV 2
+10:45:22    расшифровка речи (Whisper base)…
+[0;93m2026-12-13 10:45:23.747691929 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+10:45:26    язык видео: ru (99%)
+10:46:48    фраз: 441, 86 с
+10:48:18    Gemini gemini-3.5-flash (ключ 1): ClientError 429 — дальше
+10:49:44    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+10:49:48    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
+10:49:59    Gemini gemini-3.7-flash (ключ 2): ServerError 503 — дальше
+10:50:55    разведка 0:00–10:30 (gemini-3.8-flash, ключ 1): кандидатов 0
+10:51:58    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+10:52:17    разведка 10:00–16:41 (gemini-3.7-flash, ключ 1): кандидатов 0
+10:52:17    кандидатов: 0
+10:52:17 Итог: готово 0 из 3
 13:00:01 Ищу на YouTube видео про CS2…
 13:00:01    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
 13:00:13    найдено: @ohnepixel  REACTS to his FIRST CS2 FRAGMOVIE (Pros Xposed CS2, 58,278 просм.)
@@ -25,3 +43,4 @@
 13:04:37    Gemini gemini-3.8-flash (ключ 1): ClientError 429 — дальше
 13:05:06    2:33–3:38 «Серия быстрых фрагов на Mirage: ваншоты с Desert Eagle, зажи» → 5.2/10 [Ш 8✓ Ф 4✗ К 5✗ Д 4✗] ❌ не понравилось, досмотрели бы 1 из 4, непонятно / англ. речь / стрим, оценка ниже 7.5 «Обычный олдскульный фрагмуви с ретейк-сервера: картинка слишком перенасыщенная, а клипы быстро приедаются.»
 13:05:06 Итог: готово 0 из 3
+
