@@ -1,46 +1,15 @@
-10:44:52 Ищу на YouTube видео про CS2…
-10:44:52    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
-10:45:07    найдено: M0NESY И SH1RO ИГРАЮТ НАПАРНИКИ 2x2! МОНЕСИ И ШИРО УГАРАЮТ НА ГЛОБАЛАХ (FASTOV 2, 447,250 просм.)
-10:45:07 Видео: M0NESY И SH1RO ИГРАЮТ НАПАРНИКИ 2x2! МОНЕСИ И ШИРО УГАРАЮТ НА ГЛОБАЛАХ В НАПАРНИ
-10:45:21    16.7 мин, автор: FASTOV 2
-10:45:22    расшифровка речи (Whisper base)…
-[0;93m2026-12-13 10:45:23.747691929 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-10:45:26    язык видео: ru (99%)
-10:46:48    фраз: 441, 86 с
-10:48:18    Gemini gemini-3.5-flash (ключ 1): ClientError 429 — дальше
-10:49:44    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
-10:49:48    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
-10:49:59    Gemini gemini-3.7-flash (ключ 2): ServerError 503 — дальше
-10:50:55    разведка 0:00–10:30 (gemini-3.8-flash, ключ 1): кандидатов 0
-10:51:58    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
-10:52:17    разведка 10:00–16:41 (gemini-3.7-flash, ключ 1): кандидатов 0
-10:52:17    кандидатов: 0
-10:52:17 Итог: готово 0 из 3
-13:00:01 Ищу на YouTube видео про CS2…
-13:00:01    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
-13:00:13    найдено: @ohnepixel  REACTS to his FIRST CS2 FRAGMOVIE (Pros Xposed CS2, 58,278 просм.)
-13:00:13    найдено: CAN'T HOLD US | CS2 Fragmovie (Nash, 6,025 просм.)
-13:00:14 Видео: @ohnepixel  REACTS to his FIRST CS2 FRAGMOVIE
-13:00:24    7.3 мин, автор: Pros Xposed CS2
-13:00:24    расшифровка речи (Whisper base)…
-[0;93m2026-12-13 13:00:25.806890688 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-13:00:27    язык видео: en (95%)
-13:00:39    фраз: 81, 15 с
-13:00:39    пропуск: видео целиком на языке «en» (речь 57% времени)
-13:00:39 Видео: CAN'T HOLD US | CS2 Fragmovie
-13:00:53    4.6 мин, автор: Nash
-13:00:53    расшифровка речи (Whisper base)…
-13:00:54    язык видео: en (95%)
-13:00:55    фраз: 3, 2 с
-13:02:05    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
-13:02:05    Gemini gemini-3.5-flash (ключ 2): ClientError 429 — дальше
-13:02:53    разведка 0:00–4:33 (gemini-3.7-flash, ключ 1): кандидатов 2
-13:02:53    кандидатов: 2
-13:02:54    1:28: речь на языке «en» (45% времени) — пропуск
-13:04:36    Gemini gemini-3.5-flash (ключ 1): ServerError 504 — дальше
-13:04:37    Gemini gemini-3.7-flash (ключ 1): ClientError 429 — дальше
-13:04:37    Gemini gemini-3.7-flash (ключ 2): ClientError 429 — дальше
-13:04:37    Gemini gemini-3.8-flash (ключ 1): ClientError 429 — дальше
-13:05:06    2:33–3:38 «Серия быстрых фрагов на Mirage: ваншоты с Desert Eagle, зажи» → 5.2/10 [Ш 8✓ Ф 4✗ К 5✗ Д 4✗] ❌ не понравилось, досмотрели бы 1 из 4, непонятно / англ. речь / стрим, оценка ниже 7.5 «Обычный олдскульный фрагмуви с ретейк-сервера: картинка слишком перенасыщенная, а клипы быстро приедаются.»
-13:05:06 Итог: готово 0 из 3
-
+15:15:43 Ищу на YouTube видео про CS2…
+15:15:44    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+15:16:00    найдено: Обзор карты Mirage для новичков в CS GO. (1nnuendo, 2,184 просм.)
+15:16:00 Видео: Обзор карты Mirage для новичков в CS GO.
+15:16:23    6.2 мин, автор: 1nnuendo
+15:16:23    расшифровка речи (Whisper base)…
+[0;93m2026-12-13 15:16:24.489822090 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+15:16:25    язык видео: ru (97%)
+15:16:51    фраз: 120, 28 с
+15:19:14    Gemini gemini-3.5-flash (ключ 1): ServerError 504 — дальше
+15:20:32    разведка 0:00–6:13 (gemini-3.5-flash, ключ 2): кандидатов 2
+15:20:32    кандидатов: 2
+15:22:03    2:11–2:53 «Лайфхак по соло-бусту с лавочки в окно на миду карты Mirage.» → 7.0/10 [Ш 8✓ Ф 6✓ К 7✓ Д 7✓] ❌ оценка ниже 7.5 «Полезный гайд по подсадке с неожиданной мемной озвучкой, который забавляет зрителя.»
+15:22:19    0:52–1:41 «Обзор позиций на Мираже, прерванный неадекватным персонажем » → 3.5/10 [Ш 4✗ Ф 3✗ К 4✗ Д 3✗] ❌ не понравилось, досмотрели бы 0 из 4, оценка ниже 7.5 «Очень затянутое и нудное начало, ролик теряет зрителя в первые 3 секунды.»
+15:22:19 Итог: готово 0 из 3
