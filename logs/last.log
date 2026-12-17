@@ -1,18 +1,51 @@
-10:00:00 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
-10:00:00 Ищу на YouTube видео про CS2…
-10:00:00    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
-10:00:17    найдено: ADDICTION 🤍 | CS2 Montage (CrystalAngel, 5,424 просм.)
-10:00:18 Видео: ADDICTION 🤍 | CS2 Montage
-10:00:24    1.0 мин, автор: CrystalAngel
-10:00:24    расшифровка речи (Whisper base)…
-[0;93m2026-12-17 10:00:25.651691347 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-10:00:26    язык видео: en (49%)
-10:00:26    фраз: 0, 1 с
-10:00:42    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
-10:00:43    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
-10:00:46    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
-10:02:15    Gemini gemini-3.7-flash (ключ 2): ServerError 504 — дальше
-10:03:18    разведка 0:00–1:02 (gemini-3.8-flash, ключ 1): кандидатов 0
-10:03:18    кандидатов: 0
-10:03:18    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
-10:03:18 Итог (пауза): в очередь 0, всего в очереди 1
+13:00:01 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
+13:00:01 Ищу на YouTube видео про CS2…
+13:00:01    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+13:00:23    найдено: КАК ДЕЛАТЬ БОЛЬШЕ ФРАГОВ В КС2! (Kuro, 483,259 просм.)
+13:00:23    найдено: МОЙ ПЕРВЫЙ ЭЙС В CS2 😱 | 5 КИЛЛОВ — 1 РАУНД! (𝕂𝔸𝕂 𝔻𝔼𝕄𝕆ℕ, 25 просм.)
+13:00:23    найдено: ШАНС 1 НА МИЛЛИАРД! - ЛУЧШИЕ МОМЕНТЫ CS2 #183 (Counter Strike Proland, 103,427 просм.)
+13:00:24 Видео: КАК ДЕЛАТЬ БОЛЬШЕ ФРАГОВ В КС2!
+13:00:37    13.3 мин, автор: Kuro
+13:00:37    расшифровка речи (Whisper base)…
+[0;93m2026-12-17 13:00:38.623115813 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+13:00:40    язык видео: ru (100%)
+13:01:12    фраз: 304, 35 с
+13:02:43    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+13:02:47    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+13:04:16    Gemini gemini-3.7-flash (ключ 1): ServerError 504 — дальше
+13:04:22    Gemini gemini-3.7-flash (ключ 2): ServerError 503 — дальше
+13:04:29    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+13:05:58    Gemini gemini-3.8-flash (ключ 2): ServerError 504 — дальше
+13:06:07    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
+13:06:13    Gemini gemini-3.5-flash-lite (ключ 2): ServerError 503 — дальше
+13:06:13    разведка 0:00–10:30: ИИ не ответил
+13:07:44    разведка 10:00–13:20 (gemini-3.5-flash, ключ 1): кандидатов 1
+13:07:44    кандидатов: 1
+13:08:11    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+13:09:41    Gemini gemini-3.5-flash (ключ 2): ServerError 504 — дальше
+13:11:09    Gemini gemini-3.7-flash (ключ 1): ServerError 504 — дальше
+13:11:12    Gemini gemini-3.7-flash (ключ 2): ServerError 503 — дальше
+13:11:14    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+13:12:44    Gemini gemini-3.8-flash (ключ 2): ServerError 504 — дальше
+13:12:50    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
+13:12:52    Gemini gemini-3.5-flash-lite (ключ 2): ServerError 503 — дальше
+13:12:52    10:27: ИИ не ответил — пропуск
+13:12:52    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
+13:12:52 Видео: МОЙ ПЕРВЫЙ ЭЙС В CS2 😱 | 5 КИЛЛОВ — 1 РАУНД!
+13:12:57    1.1 мин, автор: 𝕂𝔸𝕂 𝔻𝔼𝕄𝕆ℕ
+13:12:57    расшифровка речи (Whisper base)…
+13:12:58    язык видео: ar (86%)
+13:13:05    фраз: 2, 7 с
+13:13:31    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+13:13:31    разведка 0:00–1:05: ИИ не ответил
+13:13:31    кандидатов: 0
+13:13:31    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
+13:13:31 Видео: ШАНС 1 НА МИЛЛИАРД! - ЛУЧШИЕ МОМЕНТЫ CS2 #183
+13:13:40    9.1 мин, автор: Counter Strike Proland
+13:13:40    расшифровка речи (Whisper base)…
+13:13:42    язык видео: en (59%)
+13:14:05    фраз: 59, 24 с
+13:15:17    разведка 0:00–9:05: ИИ не ответил
+13:15:17    кандидатов: 0
+13:15:17    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
+13:15:17 Итог (пауза): в очередь 0, всего в очереди 1
