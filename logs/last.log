@@ -1,3 +1,53 @@
+09:34:02 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
+09:34:02 Ищу на YouTube видео про CS2…
+09:34:03    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+09:34:20    найдено: ГЛАВНЫЕ МРАЗИ КС2 (BaZaRaZeRo, 39,201 просм.)
+09:34:20 Видео: ГЛАВНЫЕ МРАЗИ КС2
+09:34:43    14.0 мин, автор: BaZaRaZeRo
+09:34:43    расшифровка речи (Whisper base)…
+[0;93m2026-12-17 09:34:44.647594059 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+09:34:46    язык видео: ru (99%)
+09:36:18    фраз: 425, 96 с
+09:38:51    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+09:38:59    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+09:40:28    Gemini gemini-3.7-flash (ключ 1): ServerError 504 — дальше
+09:40:32    Gemini gemini-3.7-flash (ключ 2): ServerError 503 — дальше
+09:42:01    Gemini gemini-3.8-flash (ключ 1): ServerError 504 — дальше
+09:42:04    Gemini gemini-3.8-flash (ключ 2): ServerError 503 — дальше
+09:42:15    разведка 0:00–10:30 (gemini-3.5-flash-lite, ключ 1): кандидатов 2, отброшено (короче 21 с или время за концом видео): 1
+09:43:00    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+09:43:04    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+09:43:10    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
+09:44:39    Gemini gemini-3.7-flash (ключ 2): ServerError 504 — дальше
+09:44:42    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+09:46:11    Gemini gemini-3.8-flash (ключ 2): ServerError 504 — дальше
+09:46:15    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
+09:46:19    разведка 10:00–14:00 (gemini-3.5-flash-lite, ключ 2): кандидатов 3, отброшено (короче 21 с или время за концом видео): 2
+09:46:19    кандидатов: 2
+09:46:38    6:48–7:42 «Ностальгический обзор легендарной карты fy_pool_day из CS 1.» → 7.2/10 [Ш 9✓ Ф 7✓ К 8✓ Д 5✗] ❌ оценка ниже 7.5 «Напряженный клатч с забавным шепотом, большинство досмотрело с интересом.»
+09:46:46    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
+09:46:48    Gemini gemini-3.5-flash-lite (ключ 2): ServerError 503 — дальше
+09:46:48    9:59: ИИ не ответил — пропуск
+09:46:48    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
+09:46:48 Итог (пауза): в очередь 0, всего в очереди 1
+10:00:00 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
+10:00:00 Ищу на YouTube видео про CS2…
+10:00:00    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+10:00:17    найдено: ADDICTION 🤍 | CS2 Montage (CrystalAngel, 5,424 просм.)
+10:00:18 Видео: ADDICTION 🤍 | CS2 Montage
+10:00:24    1.0 мин, автор: CrystalAngel
+10:00:24    расшифровка речи (Whisper base)…
+[0;93m2026-12-17 10:00:25.651691347 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+10:00:26    язык видео: en (49%)
+10:00:26    фраз: 0, 1 с
+10:00:42    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+10:00:43    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+10:00:46    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
+10:02:15    Gemini gemini-3.7-flash (ключ 2): ServerError 504 — дальше
+10:03:18    разведка 0:00–1:02 (gemini-3.8-flash, ключ 1): кандидатов 0
+10:03:18    кандидатов: 0
+10:03:18    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
+10:03:18 Итог (пауза): в очередь 0, всего в очереди 1
 13:00:01 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
 13:00:01 Ищу на YouTube видео про CS2…
 13:00:01    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
@@ -49,3 +99,4 @@
 13:15:17    кандидатов: 0
 13:15:17    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
 13:15:17 Итог (пауза): в очередь 0, всего в очереди 1
+
