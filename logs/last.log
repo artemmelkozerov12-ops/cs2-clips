@@ -1,29 +1,32 @@
-07:00:01 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
-07:00:01 Ищу на YouTube видео про CS2…
-07:00:01    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
-07:00:24    найдено: PGL Major Singapore 2026 - CS2 Fragmovie (PostPlantCS2, 146 просм.)
-07:00:24    найдено: Когда профессионалы CS2 совершают БЕЗУМНЫЕ ДВИЖЕНИЯ (Virre CS2, 664,352 просм.)
-07:00:25 Видео: PGL Major Singapore 2026 - CS2 Fragmovie
-07:02:18    12.2 мин, автор: PostPlantCS2
-07:02:18    расшифровка речи (Whisper base)…
-[0;93m2026-12-17 07:02:19.982618354 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-07:02:22    язык видео: en (99%)
-07:02:46    фраз: 191, 28 с
-07:02:46    пропуск: видео целиком на языке «en» (речь 41% времени)
-07:02:46 Видео: Когда профессионалы CS2 совершают БЕЗУМНЫЕ ДВИЖЕНИЯ
-07:03:19    7.0 мин, автор: Virre CS2
-07:03:19    расшифровка речи (Whisper base)…
-07:03:21    язык видео: en (48%)
-07:03:34    фраз: 48, 15 с
-07:05:23    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
-07:05:48    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
-07:05:58    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
-07:07:28    Gemini gemini-3.7-flash (ключ 2): ServerError 504 — дальше
-07:07:37    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
-07:07:43    Gemini gemini-3.8-flash (ключ 2): ServerError 503 — дальше
-07:07:49    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
-07:07:54    разведка 0:00–6:58 (gemini-3.5-flash-lite, ключ 2): кандидатов 2, отброшено (короче 21 с или время за концом видео): 2
-07:07:54    кандидатов: 0
-07:07:54    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
-07:07:54 Итог (пауза): в очередь 0, всего в очереди 1
-
+09:34:02 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
+09:34:02 Ищу на YouTube видео про CS2…
+09:34:03    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+09:34:20    найдено: ГЛАВНЫЕ МРАЗИ КС2 (BaZaRaZeRo, 39,201 просм.)
+09:34:20 Видео: ГЛАВНЫЕ МРАЗИ КС2
+09:34:43    14.0 мин, автор: BaZaRaZeRo
+09:34:43    расшифровка речи (Whisper base)…
+[0;93m2026-12-17 09:34:44.647594059 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+09:34:46    язык видео: ru (99%)
+09:36:18    фраз: 425, 96 с
+09:38:51    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+09:38:59    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+09:40:28    Gemini gemini-3.7-flash (ключ 1): ServerError 504 — дальше
+09:40:32    Gemini gemini-3.7-flash (ключ 2): ServerError 503 — дальше
+09:42:01    Gemini gemini-3.8-flash (ключ 1): ServerError 504 — дальше
+09:42:04    Gemini gemini-3.8-flash (ключ 2): ServerError 503 — дальше
+09:42:15    разведка 0:00–10:30 (gemini-3.5-flash-lite, ключ 1): кандидатов 2, отброшено (короче 21 с или время за концом видео): 1
+09:43:00    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
+09:43:04    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+09:43:10    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
+09:44:39    Gemini gemini-3.7-flash (ключ 2): ServerError 504 — дальше
+09:44:42    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+09:46:11    Gemini gemini-3.8-flash (ключ 2): ServerError 504 — дальше
+09:46:15    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
+09:46:19    разведка 10:00–14:00 (gemini-3.5-flash-lite, ключ 2): кандидатов 3, отброшено (короче 21 с или время за концом видео): 2
+09:46:19    кандидатов: 2
+09:46:38    6:48–7:42 «Ностальгический обзор легендарной карты fy_pool_day из CS 1.» → 7.2/10 [Ш 9✓ Ф 7✓ К 8✓ Д 5✗] ❌ оценка ниже 7.5 «Напряженный клатч с забавным шепотом, большинство досмотрело с интересом.»
+09:46:46    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
+09:46:48    Gemini gemini-3.5-flash-lite (ключ 2): ServerError 503 — дальше
+09:46:48    9:59: ИИ не ответил — пропуск
+09:46:48    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
+09:46:48 Итог (пауза): в очередь 0, всего в очереди 1
