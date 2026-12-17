@@ -1,31 +1,4 @@
-14:05:01 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
-14:05:01 Ищу на YouTube видео про CS2…
-14:05:01    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
-14:05:16    найдено: АРСЕНАЛ ЗАКРЫВАЮТ?! НОВОЕ ОБНОВЛЕНИЕ В КС2 И СИСТЕМА СКИДОК (TrueDad, 23,187 просм.)
-14:05:16 Видео: АРСЕНАЛ ЗАКРЫВАЮТ?! НОВОЕ ОБНОВЛЕНИЕ В КС2 И СИСТЕМА СКИДОК
-14:05:25    6.9 мин, автор: TrueDad
-14:05:25    расшифровка речи (Whisper base)…
-[0;93m2026-12-17 14:05:26.855789846 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-14:05:28    язык видео: ru (99%)
-14:05:53    фраз: 141, 28 с
-14:06:58    Gemini gemini-3.5-flash (ключ 1): ServerError 503 — дальше
-14:07:07    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
-14:07:09    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
-14:07:12    Gemini gemini-3.7-flash (ключ 2): ServerError 503 — дальше
-14:08:41    Gemini gemini-3.8-flash (ключ 1): ServerError 504 — дальше
-14:08:48    Gemini gemini-3.8-flash (ключ 2): ServerError 503 — дальше
-14:08:53    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
-14:09:30    разведка 0:00–6:54 (gemini-3.5-flash-lite, ключ 2): кандидатов 2
-14:09:30    кандидатов: 2
-14:11:03    Gemini gemini-3.5-flash (ключ 1): ServerError 504 — дальше
-14:12:32    Gemini gemini-3.5-flash (ключ 2): ServerError 504 — дальше
-14:12:38    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
-14:12:39    Gemini gemini-3.7-flash (ключ 2): ServerError 503 — дальше
-14:12:51    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
-14:12:54    Gemini gemini-3.8-flash (ключ 2): ServerError 503 — дальше
-14:12:55    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
-14:12:57    Gemini gemini-3.5-flash-lite (ключ 2): ServerError 503 — дальше
-14:12:57    0:17: ИИ не ответил — пропуск
-14:13:12    5:39–6:44 «Valve впервые сделали скидки на турнирные наклейки мейджора» → 6.2/10 [Ш 6✗ Ф 8✓ К 7✓ Д 4✗] ❌ не понравилось, досмотрели бы 2 из 4, оценка ниже 7.5 «Скучноватый и затянутый ролик для любителей поразмышлять об обновлениях в CS2.»
-14:13:12    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
-14:13:12 Итог (пауза): в очередь 0, всего в очереди 1
+16:00:00 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 1)
+16:00:00 Ищу на YouTube видео про CS2…
+16:00:00    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+16:00:16 Новых подходящих видео не нашлось
