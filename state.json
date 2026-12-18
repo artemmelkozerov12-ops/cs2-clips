@@ -2764,6 +2764,40 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-18"
+  },
+  "yDqLPjHiup0": {
+   "title": "m0NESY уничтожает игроков 10 уровня FACEIT. Безумный клатч 1в4 от cobrazera - CS2",
+   "clips": 1,
+   "parts": [
+    [
+     653.0,
+     707.7
+    ]
+   ],
+   "date": "2026-12-18"
+  },
+  "BvpO-yBUG_A": {
+   "title": "ZELENSKY PLAYS CS2 1 VS 5 NOOBS | EVELON SHOW 1VS5 | COUNTER STRIKE 2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-18"
+  },
+  "IEJxrW8_68U": {
+   "title": "Безумная стрельба m0NESY в матче FACEIT. Невероятные моменты от kyousuke — CS2",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-18"
+  },
+  "USyvHOwSCbE": {
+   "title": "30к рейтинга ТОЛЬКО с Deagle в CS2...",
+   "clips": 1,
+   "parts": [
+    [
+     307.8,
+     357.4
+    ]
+   ],
+   "date": "2026-12-18"
   }
  },
  "webcam_channels": {
@@ -2802,7 +2836,8 @@
   "POIGRALITY GAMES": 1,
   "ALL TIME CS2": 1,
   "plaksaT ": 1,
-  "CS Files by Vadym": 1
+  "CS Files by Vadym": 1,
+  "Dope CS2": 1
  },
  "clips": {
   "kDmMrWa6pdQ_385": {
@@ -3447,6 +3482,104 @@
  "paused": true,
  "paused_cmd_at": 1797176673.572841,
  "queue": [
+  {
+   "start": 307.8,
+   "end": 357.4,
+   "punch": 2.0,
+   "cover": [],
+   "score": 8.2,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 10,
+     "finish": true,
+     "comment": "Дигл чисто в голову, просто лютый момент, отправил другу!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 9,
+     "finish": true,
+     "comment": "Четкий аим, хедшоты с дигла всегда кайф смотреть."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Быстро и понятно, раскидал всех с одного пистолета."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 6,
+     "finish": false,
+     "comment": "Слишком много стрельбы и беготни по пустыне, не поняла в чем прикол."
+    }
+   ],
+   "callouts": [
+    [
+     2.0,
+     "ЖЕСТКИЙ ХЕД"
+    ],
+    [
+     32.0,
+     "ЭЙС С ДИГЛА"
+    ]
+   ],
+   "what": "Бешеный раунд с дигла на банане и выход на победную серию",
+   "kind": "клатч",
+   "title": "*ЭЙС* С ДИГЛА НА *МИРАЖЕ* КОТОРЫЙ ПОВЕРГЕТ В *ШОК*",
+   "description": "Чистый скилл с дигла на Mirage, от которого мурашки по коже. #cs2 #кс2 #counterstrike2 #mirage #ace #highlights_cs2",
+   "feeling": "Динамичный эйс с дигла, все любители шутеров досмотрели до конца.",
+   "cid": "USyvHOwSCbE_307",
+   "words": [
+    [
+     307.3,
+     307.9,
+     "easy."
+    ],
+    [
+     309.18,
+     309.74,
+     "Did"
+    ],
+    [
+     309.74,
+     309.86,
+     "the"
+    ],
+    [
+     309.86,
+     310.04,
+     "four"
+    ],
+    [
+     310.04,
+     310.18,
+     "of"
+    ],
+    [
+     310.18,
+     310.46,
+     "you?"
+    ],
+    [
+     311.2,
+     311.76,
+     "And"
+    ],
+    [
+     311.76,
+     312.26,
+     "a..."
+    ]
+   ],
+   "queued_at": "2026-12-18 08:44",
+   "src": {
+    "id": "USyvHOwSCbE",
+    "url": "https://www.youtube.com/watch?v=USyvHOwSCbE",
+    "title": "30к рейтинга ТОЛЬКО с Deagle в CS2...",
+    "channel": "PythonCS"
+   }
+  },
   {
    "start": 16.94,
    "end": 64.4,
@@ -5524,6 +5657,63 @@
     "url": "https://www.youtube.com/watch?v=KaOXgdRZyrM",
     "title": "КАК НОВАЯ ФУНКЦИЯ ДЛЯ AWP СЛОМАЛА ЕГО (CS2)",
     "channel": "Tweek"
+   }
+  },
+  {
+   "start": 653.0,
+   "end": 707.71,
+   "punch": 22.0,
+   "cover": [],
+   "score": 7.5,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 9,
+     "finish": true,
+     "comment": "Жёсткие фраги под музон, скинул корешам!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 8,
+     "finish": true,
+     "comment": "Отличный раскид и контроль стрельбы на пленте."
+    },
+    {
+     "who": "Казуал",
+     "score": 7,
+     "finish": true,
+     "comment": "Динамично, сразу понял кто победил."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 6,
+     "finish": false,
+     "comment": "Много стрельбы и дыма, ничего не понятно."
+    }
+   ],
+   "callouts": [
+    [
+     2.0,
+     "РАСКИД"
+    ],
+    [
+     20.0,
+     "ЖЕСТКИЙ ЭЙС"
+    ]
+   ],
+   "what": "Безумный эйс с выходом через дым и быстрым квадро-спреем на миду.",
+   "kind": "эйс",
+   "title": "*ИДЕАЛЬНЫЙ* РАСКИД И *КРУТЫЕ* ФРАГИ В CS2",
+   "description": "Когда тиммейты сделали всё правильно и красиво забрали раунд! #cs2 #кс2 #counterstrike2 #fragmovie",
+   "feeling": "Динамичный раскид и уверенные фраги, все зашло на ура.",
+   "cid": "yDqLPjHiup0_653",
+   "words": [],
+   "queued_at": "2026-12-18 08:19",
+   "src": {
+    "id": "yDqLPjHiup0",
+    "url": "https://www.youtube.com/watch?v=yDqLPjHiup0",
+    "title": "m0NESY уничтожает игроков 10 уровня FACEIT. Безумный клатч 1в4 от cobrazera - CS2",
+    "channel": "Dope CS2"
    }
   }
  ]
