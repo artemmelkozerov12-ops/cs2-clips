@@ -1,4 +1,29 @@
-13:00:01 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 6)
-13:00:01 Ищу на YouTube видео про CS2…
-13:00:01    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
-13:00:17 Новых подходящих видео не нашлось
+16:00:00 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 6)
+16:00:00 Ищу на YouTube видео про CS2…
+16:00:00    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+16:00:23    найдено: Beggin'🙏🔥 (CS2 Montage) (Nowack, 104,426 просм.)
+16:00:23    найдено: NUTS 🔥 | CS2 Montage (CrystalAngel, 5,222 просм.)
+16:00:23 Видео: Beggin'🙏🔥 (CS2 Montage)
+16:00:31    2.0 мин, автор: Nowack
+16:00:31    расшифровка речи (Whisper base)…
+[0;93m2026-12-18 16:00:32.430246621 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+16:00:33    язык видео: en (83%)
+16:00:33    фраз: 3, 2 с
+16:00:33    пропуск: видео целиком на языке «en» (речь 72% времени)
+16:00:33 Видео: NUTS 🔥 | CS2 Montage
+16:00:39    1.3 мин, автор: CrystalAngel
+16:00:39    расшифровка речи (Whisper base)…
+16:00:40    язык видео: en (57%)
+16:00:40    фраз: 0, 1 с
+16:02:23    Gemini gemini-3.5-flash (ключ 1): ServerError 504 — дальше
+16:02:26    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+16:03:54    Gemini gemini-3.7-flash (ключ 1): ServerError 504 — дальше
+16:05:24    Gemini gemini-3.7-flash (ключ 2): ServerError 504 — дальше
+16:06:52    Gemini gemini-3.8-flash (ключ 1): ServerError 504 — дальше
+16:08:21    Gemini gemini-3.8-flash (ключ 2): ServerError 504 — дальше
+16:08:29    Gemini gemini-3.5-flash-lite (ключ 1): ServerError 503 — дальше
+16:08:33    Gemini gemini-3.5-flash-lite (ключ 2): ServerError 503 — дальше
+16:08:33    разведка 0:00–1:18: ИИ не ответил
+16:08:33    кандидатов: 0
+16:08:33    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
+16:08:33 Итог (пауза): в очередь 0, всего в очереди 6
