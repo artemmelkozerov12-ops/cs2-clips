@@ -3124,6 +3124,34 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-21"
+  },
+  "yoBpfXfLSqE": {
+   "title": "donk – No Scrubs | CS2 Frag Movie (Unlike Pluto ft. Joanna Jones)",
+   "clips": 1,
+   "parts": [
+    [
+     122.0,
+     166.0
+    ]
+   ],
+   "date": "2026-12-22"
+  },
+  "btrsmhN46KI": {
+   "title": "donk – BALENCIAGA | CS2 Frag Movie (Halsey, Ozgur Arslan Remix)",
+   "clips": 1,
+   "parts": [
+    [
+     120.0,
+     155.0
+    ]
+   ],
+   "date": "2026-12-22"
+  },
+  "ALiUmgl2fDM": {
+   "title": "donk – Phenomenal Babe | CS2 Frag Movie (KristaFoxx & KEAN DYSSO)",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-22"
   }
  },
  "webcam_channels": {
@@ -7592,6 +7620,63 @@
    }
   },
   {
+   "start": 120.0,
+   "end": 155.0,
+   "punch": 8.0,
+   "cover": [],
+   "score": 8.0,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 9,
+     "finish": true,
+     "comment": "Донк как обычно жестко раздает, нарезка пушка!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 9,
+     "finish": true,
+     "comment": "Аим у donk просто безумный, сочные мувики с турниров."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Динамичная и красивая нарезка хедшотов под музыку."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 6,
+     "finish": false,
+     "comment": "Музыка классная, но просто стрелялка без сюжета."
+    }
+   ],
+   "callouts": [
+    [
+     8.0,
+     "ЖЁСТКИЙ ЭЙС"
+    ],
+    [
+     31.0,
+     "МИНУС ТРИ"
+    ]
+   ],
+   "what": "Нарезка сочных зажимов с AK-47 и пистолетных вантепов.",
+   "kind": "мувик",
+   "title": "*DONK* УНИЧТОЖАЕТ ВСЕХ В *CS2*",
+   "description": "Бешеный аим и безумные клатчи от donk в CS2! #cs2 #кс2 #counterstrike2 #donk #aim",
+   "feeling": "Отличный динамичный мувик с жесткими фрагами от про-игрока, который заходит фанатам CS2.",
+   "cid": "btrsmhN46KI_120",
+   "words": [],
+   "queued_at": "2026-12-22 11:35",
+   "src": {
+    "id": "btrsmhN46KI",
+    "url": "https://www.youtube.com/watch?v=btrsmhN46KI",
+    "title": "donk – BALENCIAGA | CS2 Frag Movie (Halsey, Ozgur Arslan Remix)",
+    "channel": "Dovn cs2"
+   }
+  },
+  {
    "start": 148.12,
    "end": 203.48000000000002,
    "punch": 41.0,
@@ -10151,6 +10236,63 @@
     "url": "https://www.youtube.com/watch?v=9wYFLRyYw_c",
     "title": "СЫГРАЛ НА ХУДШИХ НАСТРОЙКАХ ПРО-ИГРОКОВ В CS2",
     "channel": "tweedlex"
+   }
+  },
+  {
+   "start": 122.0,
+   "end": 166.0,
+   "punch": 27.0,
+   "cover": [],
+   "score": 7.5,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 9,
+     "finish": true,
+     "comment": "Жёсткие фраги под динамичную музыку, нарезка просто пушка!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 8,
+     "finish": true,
+     "comment": "Отличный аим и качественный сочный монтаж клатчей."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Бодрый мувик, приятно посмотреть пару минут ради красивой стрельбы."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 5,
+     "finish": false,
+     "comment": "Просто бесконечная стрельба под музыку, без сюжета быстро надоедает."
+    }
+   ],
+   "callouts": [
+    [
+     4.0,
+     "ЖЁСТКИЙ АИМ"
+    ],
+    [
+     27.0,
+     "МИНУС ВСЕ"
+    ]
+   ],
+   "what": "Динамичный фраг-мувик с идеальными спреями и вантапами",
+   "kind": "мувик",
+   "title": "*БЕШЕНЫЙ* АИМ И *ЛУЧШИЕ* МОМЕНТЫ В CS2",
+   "description": "Оцени сочный монтаж с топовыми фрагами и клатчами в CS2! Напиши в комментариях свой самый жёсткий момент. #cs2 #кс2 #counterstrike2 #cs2highlights",
+   "feeling": "Динамичная и качественная нарезка сочных фрагов, понравилась большинству игроков.",
+   "cid": "yoBpfXfLSqE_122",
+   "words": [],
+   "queued_at": "2026-12-22 11:33",
+   "src": {
+    "id": "yoBpfXfLSqE",
+    "url": "https://www.youtube.com/watch?v=yoBpfXfLSqE",
+    "title": "donk – No Scrubs | CS2 Frag Movie (Unlike Pluto ft. Joanna Jones)",
+    "channel": "Dovn cs2"
    }
   }
  ]
