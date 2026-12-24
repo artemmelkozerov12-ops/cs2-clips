@@ -3358,6 +3358,25 @@
     ]
    ],
    "date": "2026-12-24"
+  },
+  "zVWPpkpHd-w": {
+   "title": "donk – Dark Light | CS2 Frag Movie (Night Lovell)",
+   "clips": 3,
+   "parts": [
+    [
+     91.0,
+     125.0
+    ],
+    [
+     131.0,
+     196.0
+    ],
+    [
+     53.0,
+     89.0
+    ]
+   ],
+   "date": "2026-12-24"
   }
  },
  "webcam_channels": {
@@ -4490,6 +4509,120 @@
    }
   },
   {
+   "start": 91.0,
+   "end": 125.0,
+   "punch": 9.0,
+   "cover": [],
+   "score": 8.8,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 10,
+     "finish": true,
+     "comment": "Донк машина! Эйсы под трек вообще разносят."
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 10,
+     "finish": true,
+     "comment": "Красивые переводики и контроль аима, приятно смотреть."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Динамично, быстро понял что к чему."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 7,
+     "finish": true,
+     "comment": "Музыка прикольная и экшена много, досмотрела."
+    }
+   ],
+   "callouts": [
+    [
+     9.0,
+     "ЖЕСТКИЙ ФРАГ"
+    ],
+    [
+     30.0,
+     "КЛАТЧ"
+    ]
+   ],
+   "what": "Агрессивный пуш и хедшоты на Mirage и Dust 2",
+   "kind": "мувик",
+   "title": "*ЛУЧШИЕ* МОМЕНТЫ ОТ *DONK* В CS2",
+   "description": "Когда твой аим работает лучше чем у других #cs2 #кс2 #counterstrike2 #donk",
+   "feeling": "Динамичная нарезка моментов от donk зашла всем, трек качает.",
+   "cid": "zVWPpkpHd-w_91",
+   "words": [],
+   "queued_at": "2026-12-24 10:04",
+   "src": {
+    "id": "zVWPpkpHd-w",
+    "url": "https://www.youtube.com/watch?v=zVWPpkpHd-w",
+    "title": "donk – Dark Light | CS2 Frag Movie (Night Lovell)",
+    "channel": "Dovn cs2"
+   }
+  },
+  {
+   "start": 131.0,
+   "end": 196.0,
+   "punch": 1.0,
+   "cover": [],
+   "score": 8.8,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 10,
+     "finish": true,
+     "comment": "Донк машина! Орал с каждого фрага, жесткий эдит!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 10,
+     "finish": true,
+     "comment": "Моменты donk'а в матчах всегда на высоте, мувик топ."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Динамично, под крутую музыку быро пролетели хайлайты."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 7,
+     "finish": true,
+     "comment": "Яркие картинки и стрельба под музыкальный бит."
+    }
+   ],
+   "callouts": [
+    [
+     1.0,
+     "DONK"
+    ],
+    [
+     19.0,
+     "ЖЕСТЬ"
+    ]
+   ],
+   "what": "Череда хайлайтов с AK-47 на Anubis и Mirage с клатчем в конце",
+   "kind": "мувик",
+   "title": "*ЛУЧШИЕ* МОМЕНТЫ ОТ *DONK* В CS2",
+   "description": "Лучшие моменты и жесткие киллы от donk в CS2. #cs2 #кс2 #counterstrike2 #donk",
+   "feeling": "Убойная нарезка хайлайтов от donk'а под качающий музон, все досмотрели на одном дыхании.",
+   "cid": "zVWPpkpHd-w_131",
+   "words": [],
+   "queued_at": "2026-12-24 10:04",
+   "src": {
+    "id": "zVWPpkpHd-w",
+    "url": "https://www.youtube.com/watch?v=zVWPpkpHd-w",
+    "title": "donk – Dark Light | CS2 Frag Movie (Night Lovell)",
+    "channel": "Dovn cs2"
+   }
+  },
+  {
    "start": 1129.8,
    "end": 1186.42,
    "punch": 43.0,
@@ -5594,6 +5727,63 @@
     "url": "https://www.youtube.com/watch?v=0G32mc0q6vs",
     "title": "Я повторил РЕДКИЕ МОМЕНТЫ от ПРО игроков!",
     "channel": "NadeKing На Русском"
+   }
+  },
+  {
+   "start": 53.0,
+   "end": 89.0,
+   "punch": 2.0,
+   "cover": [],
+   "score": 8.5,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 10,
+     "finish": true,
+     "comment": "Жёсткие фраги под стиль, полный угар!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 9,
+     "finish": true,
+     "comment": "Четкий эдис с дигла и калаша, скиллово."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Динамично, быстро меняются моменты, смотреть приятно."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 7,
+     "finish": true,
+     "comment": "Ярко, взрывы и стрельба, глаз цепляется."
+    }
+   ],
+   "callouts": [
+    [
+     2.0,
+     "ЖЕСТКИЙ ФРАГ"
+    ],
+    [
+     16.0,
+     "В ГОЛОВУ"
+    ]
+   ],
+   "what": "Серия жестких фрагов от donk с Deagle и AK-47 под бит",
+   "kind": "мувик",
+   "title": "ЛУЧШИЕ МОМЕНТЫ В CS2 КОТОРЫЕ ПОВЕРГНУТ В *ШОК*",
+   "description": "Безумные хедшоты и моменты, от которых захватывает дух. #cs2 #кс2 #counterstrike2 #highlights #globalelite",
+   "feeling": "Динамичные и сочные хайлайты под кач, все досмотрели с интересом.",
+   "cid": "zVWPpkpHd-w_53",
+   "words": [],
+   "queued_at": "2026-12-24 10:04",
+   "src": {
+    "id": "zVWPpkpHd-w",
+    "url": "https://www.youtube.com/watch?v=zVWPpkpHd-w",
+    "title": "donk – Dark Light | CS2 Frag Movie (Night Lovell)",
+    "channel": "Dovn cs2"
    }
   },
   {
