@@ -3527,6 +3527,23 @@
     ]
    ],
    "date": "2026-12-25"
+  },
+  "zxqIOB9FcMQ": {
+   "title": "Hello мир, манера крутит мир ❤️",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-25"
+  },
+  "lrKLIHeVaGY": {
+   "title": "SLAY! | CS2 AWP MONTAGE",
+   "clips": 1,
+   "parts": [
+    [
+     15.0,
+     44.0
+    ]
+   ],
+   "date": "2026-12-25"
   }
  },
  "webcam_channels": {
@@ -12492,6 +12509,63 @@
     "url": "https://www.youtube.com/watch?v=PpToIT1N2Ro",
     "title": "Я - ГЛАВНЫЙ ТРОЛЛЬ В КС2!",
     "channel": "KrYYYmir"
+   }
+  },
+  {
+   "start": 15.0,
+   "end": 44.0,
+   "punch": 21.0,
+   "cover": [],
+   "score": 7.8,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 9,
+     "finish": true,
+     "comment": "Музон качает, сочные фраги с AWP один за другим, вообще пушка!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 8,
+     "finish": true,
+     "comment": "Хорошая подборка фаст-зумов и ноу-скопов, динамично смонтировано."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Короткий бодрый мувик под музыку, быстро и красиво."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 6,
+     "finish": false,
+     "comment": "Просто стрельба под бит, быстро надоедает смотреть одно и то же."
+    }
+   ],
+   "callouts": [
+    [
+     8.0,
+     "ЖЁСТКИЙ ФЛИК"
+    ],
+    [
+     21.0,
+     "В ПРЫЖКЕ!"
+    ]
+   ],
+   "what": "Динамичная подборка красивых фликов и ноускопов с AWP под музыку",
+   "kind": "мувик",
+   "title": "*БЕШЕНЫЕ* ФРАГИ С *AWP*",
+   "description": "Оцени сочную подборку киллов с AWP! Какой фраг понравился больше всего? #cs2 #кс2 #counterstrike2 #awp #gaming",
+   "feeling": "Динамичная подборка красивых фрагов с AWP под бит, большинство досмотрит с удовольствием.",
+   "cid": "lrKLIHeVaGY_15",
+   "words": [],
+   "queued_at": "2026-12-25 16:03",
+   "src": {
+    "id": "lrKLIHeVaGY",
+    "url": "https://www.youtube.com/watch?v=lrKLIHeVaGY",
+    "title": "SLAY! | CS2 AWP MONTAGE",
+    "channel": "kyrosane"
    }
   },
   {
