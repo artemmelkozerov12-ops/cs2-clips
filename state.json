@@ -3611,6 +3611,17 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-26"
+  },
+  "VvpvHXkqdbQ": {
+   "title": "👑 I'M GOD 👑  CS2 MONTAGE",
+   "clips": 1,
+   "parts": [
+    [
+     61.0,
+     95.0
+    ]
+   ],
+   "date": "2026-12-26"
   }
  },
  "webcam_channels": {
@@ -17681,6 +17692,63 @@
     "url": "https://www.youtube.com/watch?v=esmW2IsYWqI",
     "title": "Самые дорогие скины CS2 обвалились. Сувенирный Лор — на 89 %",
     "channel": "Market.СSGO"
+   }
+  },
+  {
+   "start": 61.0,
+   "end": 94.95,
+   "punch": 2.0,
+   "cover": [],
+   "score": 7.5,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 9,
+     "finish": true,
+     "comment": "Жёсткие фраги под музыку, переслал корешам!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 8,
+     "finish": true,
+     "comment": "Хороший эим и тайминги, приятно посмотреть на скилл."
+    },
+    {
+     "who": "Казуал",
+     "score": 7,
+     "finish": true,
+     "comment": "Динамично, экшен сразу затягивает."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 6,
+     "finish": false,
+     "comment": "Слишком много стрельбы и мельтешения на экране."
+    }
+   ],
+   "callouts": [
+    [
+     2.0,
+     "ЖЕСТКИЙ ФРАГ"
+    ],
+    [
+     21.0,
+     "КЛАТЧ"
+    ]
+   ],
+   "what": "Разнообразный фраг-мувик с AWP и Deagle на картах Inferno, Dust2 и Mirage",
+   "kind": "мувик",
+   "title": "*ЛУЧШИЕ МОМЕНТЫ* СТРЕЛЬБЫ В *CS2* КОТОРЫЕ ПОВЕРГНУТ В *ШОК*",
+   "description": "Безумные хайлайты и жесткие моменты в CS2. #cs2 #кс2 #counterstrike2 #хайлайт #моменты",
+   "feeling": "Динамичная нарезка моментов, любителям шутеров зайдёт на ура.",
+   "cid": "VvpvHXkqdbQ_61",
+   "words": [],
+   "queued_at": "2026-12-26 19:08",
+   "src": {
+    "id": "VvpvHXkqdbQ",
+    "url": "https://www.youtube.com/watch?v=VvpvHXkqdbQ",
+    "title": "👑 I'M GOD 👑  CS2 MONTAGE",
+    "channel": "Fer0x"
    }
   }
  ]
