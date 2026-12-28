@@ -3683,6 +3683,17 @@
    "clips": 0,
    "parts": [],
    "date": "2026-12-28"
+  },
+  "fcskPh_zMZA": {
+   "title": "Inferno Awp & Rifle JangaveR CS2 Montage 🔥 #cs2 #csgo #cs",
+   "clips": 1,
+   "parts": [
+    [
+     110.0,
+     142.0
+    ]
+   ],
+   "date": "2026-12-28"
   }
  },
  "webcam_channels": {
@@ -6094,6 +6105,63 @@
     "url": "https://www.youtube.com/watch?v=zVWPpkpHd-w",
     "title": "donk – Dark Light | CS2 Frag Movie (Night Lovell)",
     "channel": "Dovn cs2"
+   }
+  },
+  {
+   "start": 110.0,
+   "end": 142.0,
+   "punch": 4.0,
+   "cover": [],
+   "score": 8.5,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 10,
+     "finish": true,
+     "comment": "Жёсткие фраги под музон, ваще топ!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 9,
+     "finish": true,
+     "comment": "Эдиты классные, аим чёткий."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Динамично, моменты понятные."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 7,
+     "finish": true,
+     "comment": "Ярко, музыка бодрит, досмотрела до конца."
+    }
+   ],
+   "callouts": [
+    [
+     3.0,
+     "ЖЕСТКИЙ ФРАГ"
+    ],
+    [
+     8.0,
+     "КЛАТЧ"
+    ]
+   ],
+   "what": "Классные убийства с винтовок и пистолета на точке A",
+   "kind": "мувик",
+   "title": "*ЛУЧШИЕ* МОМЕНТЫ КОТОРЫЕ ВЫНЕСУТ *ВРАГОВ*",
+   "description": "Когда аим на высоте и каждая пушка в руках превращается в имбу. #cs2 #кс2 #counterstrike2 #highlights #gaming",
+   "feeling": "Динамичные и сочные моменты под трек, все досмотрели с удовольствием.",
+   "cid": "fcskPh_zMZA_110",
+   "words": [],
+   "queued_at": "2026-12-28 13:04",
+   "src": {
+    "id": "fcskPh_zMZA",
+    "url": "https://www.youtube.com/watch?v=fcskPh_zMZA",
+    "title": "Inferno Awp & Rifle JangaveR CS2 Montage 🔥 #cs2 #csgo #cs",
+    "channel": "Doğukan Yılmaz"
    }
   },
   {
