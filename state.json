@@ -3660,6 +3660,23 @@
    "title": "ЛУЧШИЕ СМЕШНЫЕ МОМЕНТЫ CS2 #88",
    "skip": "видео целиком на языке «en» (речь 46% времени)",
    "date": "2026-12-27"
+  },
+  "yK2NAZaQ1Dg": {
+   "title": "Как сделать нож кукри из КС2? | Kukri conter strike 2. DIY",
+   "clips": 0,
+   "parts": [],
+   "date": "2026-12-28"
+  },
+  "MkiR32T0Dl4": {
+   "title": "donk – As They Bloom | CS2 Frag Movie (Unlike Pluto)",
+   "clips": 1,
+   "parts": [
+    [
+     66.0,
+     105.0
+    ]
+   ],
+   "date": "2026-12-28"
   }
  },
  "webcam_channels": {
@@ -10559,6 +10576,63 @@
     "url": "https://www.youtube.com/watch?v=0G32mc0q6vs",
     "title": "Я повторил РЕДКИЕ МОМЕНТЫ от ПРО игроков!",
     "channel": "NadeKing На Русском"
+   }
+  },
+  {
+   "start": 66.0,
+   "end": 105.0,
+   "punch": 10.0,
+   "cover": [],
+   "score": 8.0,
+   "panel": [
+    {
+     "who": "Школьник",
+     "score": 10,
+     "finish": true,
+     "comment": "Донк просто машина, эти хедшоты с калаша под биток — пушка!"
+    },
+    {
+     "who": "Фанат про-сцены",
+     "score": 9,
+     "finish": true,
+     "comment": "Скилл Донка на высшем уровне, префайры и стрельба просто космические."
+    },
+    {
+     "who": "Казуал",
+     "score": 8,
+     "finish": true,
+     "comment": "Бодрая нарезка фрагов с кайфовой музыкой, досмотрел с удовольствием."
+    },
+    {
+     "who": "Девушка, которая не играет",
+     "score": 5,
+     "finish": false,
+     "comment": "Красивая музыка и яркие пушки, но это просто нарезка стрельбы, быстро надоедает."
+    }
+   ],
+   "callouts": [
+    [
+     10.0,
+     "ЖЕСТКИЙ АИМ"
+    ],
+    [
+     35.0,
+     "АЙ ДА DONK"
+    ]
+   ],
+   "what": "Подборка жестких моментов и хедшотов с AK-47 и Desert Eagle.",
+   "kind": "мувик",
+   "title": "*DONK* УНИЧТОЖАЕТ ВСЕХ В *CS2*",
+   "description": "Бешеный аим и сочные хедшоты от главного таланта сцены! #cs2 #кс2 #counterstrike2 #donk #fragmovie",
+   "feeling": "Топовая динамичная нарезка сочных фрагов от Донка под классный музон, геймеры в восторге.",
+   "cid": "MkiR32T0Dl4_66",
+   "words": [],
+   "queued_at": "2026-12-28 07:06",
+   "src": {
+    "id": "MkiR32T0Dl4",
+    "url": "https://www.youtube.com/watch?v=MkiR32T0Dl4",
+    "title": "donk – As They Bloom | CS2 Frag Movie (Unlike Pluto)",
+    "channel": "Dovn cs2"
    }
   },
   {
