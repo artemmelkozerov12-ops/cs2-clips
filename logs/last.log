@@ -1,4 +1,27 @@
+13:17:49 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 40)
+13:17:49 Ищу на YouTube видео про CS2…
+13:17:49    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
+13:18:04    найдено: ONLY DEAGLE on FACEIT 2500 ELO in CS2! Everyone's in shock.. (зенпай, 28,908 просм.)
+13:18:04 Видео: ONLY DEAGLE on FACEIT 2500 ELO in CS2! Everyone's in shock..
+13:18:25    20.4 мин, автор: зенпай
+13:18:25    расшифровка речи (Whisper base)…
+[0;93m2026-12-31 13:18:26.775046307 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+13:18:30    язык видео: ru (97%)
+13:20:13    фраз: 406, 109 с
+13:23:16    Gemini gemini-3.5-flash (ключ 1): ServerError 504 — дальше
+13:23:22    Gemini gemini-3.5-flash (ключ 2): ServerError 503 — дальше
+13:23:31    Gemini gemini-3.7-flash (ключ 1): ServerError 503 — дальше
+13:25:00    Gemini gemini-3.7-flash (ключ 2): ServerError 504 — дальше
+13:25:14    Gemini gemini-3.8-flash (ключ 1): ServerError 503 — дальше
+13:25:26    Gemini gemini-3.8-flash (ключ 2): ServerError 503 — дальше
+13:25:32    разведка 0:00–10:30 (gemini-3.5-flash-lite, ключ 1): кандидатов 1
+13:27:38    разведка 10:00–20:21 (gemini-3.5-flash, ключ 1): кандидатов 0
+13:27:38    кандидатов: 1
+13:27:38    0:00: после отрезания заставки/концовки остаётся 0 с — мало
+13:27:38    ⏸ пауза: 0 ролик(ов) — в очередь (смонтирую после «старт»)
+13:27:38 Итог (пауза): в очередь 0, всего в очереди 40
 16:00:01 ⏸ ПАУЗА: ролики только готовлю в очередь (сейчас в ней 40)
 16:00:01 Ищу на YouTube видео про CS2…
 16:00:01    куки YouTube: строк 27, записей youtube.com 23, вход в аккаунт: да
 16:00:20 Новых подходящих видео не нашлось
+
